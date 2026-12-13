@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>焗米大世界 — 餓到全世界都聽得見</title>
+<meta name="description" content="屋頂、夜市、漁港自由逛。喵一聲，整座城市的食物都飛起來。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;pointer-events:none}
+#belly{display:flex;gap:2px;align-items:center;background:rgba(20,8,40,.55);border:2px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 10px}
+#belly .pip{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4)}
+#belly .pip.on{background:#ffb020;border-color:#fff}
+#belly.pop{animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{40%{transform:scale(1.18)}}
+#hearts{margin-top:6px;font-weight:900;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.5);color:#ffd6ec}
+#seedbar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;display:flex;gap:8px}
+.chip{min-height:48px;padding:8px 11px;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:rgba(20,8,40,.6);color:#fff;font-weight:900;font-size:13px;cursor:pointer}
+.chip:active{transform:scale(.94)}
+#btns{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:64px 64px 92px;grid-template-rows:64px 64px 92px;gap:10px;align-items:end;justify-items:end}
+.vbtn{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:rgba(58,22,80,.85);color:#fff;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.vbtn small{font-size:10px;font-weight:800;opacity:.85;margin-top:2px}
+.vbtn:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.vbtn.glow{animation:glow .55s ease-in-out infinite alternate;background:#ff8a00}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(255,176,32,.9)}to{box-shadow:0 0 0 14px rgba(255,176,32,0)}}
+#btnMeow{grid-column:3;grid-row:2/4;width:92px;height:92px;font-size:34px;background:#ff3d7e}
+#btnDash{grid-column:1;grid-row:3}#btnGrab{grid-column:2;grid-row:3}
+#btnEat{grid-column:2;grid-row:2}#btnShare{grid-column:3;grid-row:1}
+#shout{position:fixed;inset:auto 0 30% 0;text-align:center;font-size:clamp(36px,10vw,64px);font-weight:900;text-shadow:0 4px 0 #ff3d7e,0 8px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:7}
+#shout.on{animation:shout .95s ease-out}
+@keyframes shout{0%{opacity:0;transform:scale(.5) rotate(-3deg)}22%{opacity:1;transform:scale(1.15) rotate(1deg)}100%{opacity:0;transform:scale(1) translateY(-46px)}}
+#zoneToast{position:fixed;inset:auto 0 68% 0;text-align:center;font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:.3em;text-shadow:0 3px 0 rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:7}
+#zoneToast.on{animation:zone 1.6s ease-out}
+@keyframes zone{0%{opacity:0;transform:translateY(16px)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9vh;gap:8px;background:linear-gradient(180deg,rgba(27,16,53,.72),transparent 55%);transition:opacity .4s}
+#intro.hide{opacity:0;pointer-events:none}
+#intro h1{font-size:clamp(42px,12vw,72px);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#intro p{font-size:clamp(17px,5vw,24px);font-weight:900;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#startBtn{margin-top:14px;min-height:76px;padding:16px 44px;border-radius:99px;background:#ffb020;color:#3a1650;font-size:30px;font-weight:900;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.35);cursor:pointer;animation:glow .6s ease-in-out infinite alternate}
+#startBtn:active{transform:translateY(5px)}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,8,40,.85);border:2px solid #ffb020;color:#ffe9a8;font-weight:900;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;z-index:8;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><div id="belly"></div><div id="hearts">♥ 0</div></div>
+<div id="seedbar">
+  <button class="chip" id="seedChip" aria-label="複製種子連結"></button>
+  <button class="chip" id="newSeed" aria-label="換一個世界">換世界</button>
+</div>
+<div id="btns">
+  <button class="vbtn" id="btnShare">分享<small>給朋友</small></button>
+  <button class="vbtn" id="btnEat">吃<small>啊嗚</small></button>
+  <button class="vbtn" id="btnDash">撞<small>衝刺</small></button>
+  <button class="vbtn" id="btnGrab">叼<small>拿/放</small></button>
+  <button class="vbtn" id="btnMeow">喵！</button>
+</div>
+<div id="shout"></div><div id="zoneToast"></div><div id="toast"></div>
+<div id="intro">
+  <h1>焗米大世界</h1>
+  <p>餓到全世界都聽得見</p>
+  <button id="startBtn">喵！出發</button>
+</div>
+<script type="module">
+import { createSim, step, verbMeow, verbDash, verbEat, verbShare, verbGrabDrop, nearestLooseFood, WORLD, ZONES } from "../src/sim.js";
+
+const params = new URLSearchParams(location.search);
+const seed = params.get("seed") || "jumi001";
+const sim = createSim(seed);
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let VW = 0, VH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  VW = innerWidth; VH = innerHeight;
+  cv.width = VW * DPR; cv.height = VH * DPR;
+}
+addEventListener("resize", resize); resize();
+
+// ---------- 素材 ----------
+const IMG = {};
+function loadImg(key, src) { const i = new Image(); i.src = src; IMG[key] = i; }
+loadImg("jumi", "../assets/jumi-stand-trim.webp");
+for (const n of ["customer-dog","customer-penguin","customer-pig","customer-rabbit","enemy2-vacuum","seagull",
+  "food2-bubbletea","food2-can","food2-chicken","food2-corn","food2-fish","food3-salmon","food3-sausage",
+  "food3-shrimp","food3-watermelon","food5-oyster","food5-stinkytofu","food5-wheelcake"])
+  loadImg(n, `../assets/sprites/${n}.png`);
+const ready = (i) => i && i.complete && i.naturalWidth > 0;
+
+// ---------- 靜態背景（預渲染一次） ----------
+const bg = document.createElement("canvas"); bg.width = WORLD.w; bg.height = WORLD.h;
+(function paintBg() {
+  const c = bg.getContext("2d");
+  c.fillStyle = "#241040"; c.fillRect(0, 0, WORLD.w, WORLD.h);
+  // 屋頂
+  let g = c.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, "#4a3566"); g.addColorStop(1, "#5d4276");
+  c.fillStyle = g; c.fillRect(0, 0, 1020, 640);
+  c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 3;
+  for (let x = 0; x < 1020; x += 90) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 640); c.stroke(); }
+  for (let y = 0; y < 640; y += 90) { c.beginPath(); c.moveTo(0, y); c.lineTo(1020, y); c.stroke(); }
+  // 夜市
+  g = c.createLinearGradient(0, 640, 0, 1600); g.addColorStop(0, "#3a1650"); g.addColorStop(1, "#571f4d");
+  c.fillStyle = g; c.fillRect(0, 640, 1320, 960);
+  for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},80,${.25 + Math.random() * .5})`;
+    c.beginPath(); c.arc(Math.random() * 1320, 660 + Math.random() * 920, 3.5, 0, 7); c.fill(); }
+  // 漁港
+  g = c.createLinearGradient(1320, 0, 2400, 0); g.addColorStop(0, "#123a4d"); g.addColorStop(1, "#0d2c44");
+  c.fillStyle = g; c.fillRect(1320, 0, 1080, 1600);
+  c.strokeStyle = "rgba(255,255,255,.08)";
+  for (let y = 0; y < 1600; y += 70) { c.beginPath(); c.moveTo(1320, y); c.lineTo(2190, y); c.stroke(); }
+  // 水域
+  g = c.createLinearGradient(2190, 0, 2400, 0); g.addColorStop(0, "#0e4d6e"); g.addColorStop(1, "#082f4d");
+  c.fillStyle = g; c.fillRect(2190, 0, 210, 1600);
+  // 街道（連接三區的路，永遠通）
+  c.fillStyle = "rgba(255,233,168,.14)";
+  c.fillRect(950, 600, 420, 360); c.fillRect(0, 600, 2400, 70); c.fillRect(1260, 640, 130, 960);
+  c.fillRect(1020, 0, 300, 640);
+  // 區名地貼
+  c.font = "900 92px 'PingFang TC',sans-serif"; c.textAlign = "center";
+  c.fillStyle = "rgba(255,255,255,.08)";
+  c.fillText("屋 頂", 830, 130); c.fillText("夜 市", 200, 1540); c.fillText("漁 港", 1780, 1540);
+})();
+
+// ---------- 聲音（合成，無檔案） ----------
+let AC = null;
+function audio() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state === "suspended") AC.resume(); }
+function tone(f0, f1, dur, type = "sawtooth", vol = .12) {
+  if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, vol = .16, freq = 900) {
+  if (!AC) return; const t = AC.currentTime, len = AC.sampleRate * dur;
+  const buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq;
+  const gn = AC.createGain(); gn.gain.value = vol;
+  src.connect(f).connect(gn).connect(AC.destination); src.start(t);
+}
+const SFX = {
+  meow(big) { tone(big ? 480 : 620, big ? 1180 : 980, .16); setTimeout(() => tone(big ? 900 : 820, 420, .24), 130); },
+  eat() { noise(.12, .2, 600); tone(300, 140, .14, "square", .08); },
+  share() { tone(880, 880, .12, "sine", .14); setTimeout(() => tone(1320, 1320, .2, "sine", .14), 110); },
+  crash() { noise(.35, .22, 1400); tone(160, 60, .3, "square", .1); },
+  pop() { tone(500, 900, .09, "sine", .12); },
+  dash() { noise(.18, .1, 2400); },
+  hurt() { tone(700, 300, .25); noise(.2, .12, 500); },
+  open() { [660, 880, 1100].forEach((f, i) => setTimeout(() => tone(f, f, .18, "sine", .14), i * 110)); },
+};
+
+// ---------- FX ----------
+const parts = [], rings = [], floaters = [];
+function burst(x, y, n, color, sp = 220, life = .7, size = 6) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random());
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: life * (.6 + Math.random() * .7), t: 0, color, size: size * (.6 + Math.random()) }); }
+}
+function floater(x, y, text, color = "#ffe9a8", size = 30) { floaters.push({ x, y, text, color, size, t: 0 }); }
+const shoutEl = document.getElementById("shout"), zoneEl = document.getElementById("zoneToast");
+function shout(text) { shoutEl.textContent = text; shoutEl.classList.remove("on"); void shoutEl.offsetWidth; shoutEl.classList.add("on"); }
+let evCursor = 0;
+function drainEvents() {
+  for (; evCursor < sim.events.length; evCursor++) {
+    const e = sim.events[evCursor], p = sim.player;
+    if (e.type === "meow") { rings.push({ x: p.x, y: p.y, r: 30, max: e.radius, t: 0 }); shout(e.amp ? "飽嗝大喵！！！" : "喵！！！"); SFX.meow(e.amp); if (navigator.vibrate) navigator.vibrate(e.amp ? 120 : 60); }
+    else if (e.type === "stall-tipped") { const s = sim.stalls.find((x) => x.id === e.stall); if (s) burst(s.x, s.y, 26, "#ffd166", 300, .8, 7); SFX.crash(); }
+    else if (e.type === "eat") { floater(p.x, p.y - 70, "啊嗚！", "#ffb020", 34); burst(p.x, p.y - 30, 10, "#ffb020", 150, .5, 5); SFX.eat(); bellyPop(); }
+    else if (e.type === "share") { const n = sim.npcs.find((x) => x.id === e.npc); if (n) { burst(n.x, n.y - 40, 14, "#ff8fb8", 130, .9, 8); floater(n.x, n.y - 84, "♥", "#ff8fb8", 40); } SFX.share(); }
+    else if (e.type === "stall-opened") { shout("新攤開了！"); SFX.open(); const s = sim.stalls.find((x) => x.id === e.stall); if (s) burst(s.x, s.y, 60, "#7CFC98", 360, 1.1, 7); }
+    else if (e.type === "gate-opened") { shout("捷徑開了！"); SFX.open(); burst(1320, 425, 50, "#7CFC98", 320, 1, 7); }
+    else if (e.type === "vacuum-blocked") { floater(sim.vacuum.x, sim.vacuum.y - 70, "堵住了！", "#7CFC98", 32); SFX.pop(); }
+    else if (e.type === "vacuum-hit") { shout("被吸到了！"); SFX.hurt(); if (navigator.vibrate) navigator.vibrate(150); }
+    else if (e.type === "cooked") { shout("烤好了！"); SFX.pop(); }
+    else if (e.type === "chilled") { floater(p.x, p.y - 80, "冰鎮！", "#9be7ff", 32); SFX.pop(); }
+    else if (e.type === "tribute") { shout("送飯來了！"); SFX.open(); }
+    else if (e.type === "return-gift") { floater(p.x, p.y - 90, "回禮！", "#ff8fb8", 34); SFX.share(); }
+    else if (e.type === "food-hit-npc") { const n = sim.npcs.find((x) => x.id === e.npc); if (n) burst(n.x, n.y - 50, 16, "#fff", 200, .7, 6); SFX.crash(); }
+    else if (e.type === "box-food") { SFX.pop(); floater(p.x, p.y - 80, "魚乾！", "#ffe9a8", 32); }
+    else if (e.type === "grab") SFX.pop();
+    else if (e.type === "dash") SFX.dash();
+    else if (e.type === "zone-enter") { const z = ZONES.find((x) => x.id === e.zone); if (z && started) { zoneEl.textContent = z.name; zoneEl.classList.remove("on"); void zoneEl.offsetWidth; zoneEl.classList.add("on"); } }
+  }
+}
+
+// ---------- HUD ----------
+const bellyEl = document.getElementById("belly"), heartsEl = document.getElementById("hearts");
+for (let i = 0; i < 10; i++) { const d = document.createElement("div"); d.className = "pip"; bellyEl.appendChild(d); }
+function bellyPop() { bellyEl.classList.remove("pop"); void bellyEl.offsetWidth; bellyEl.classList.add("pop"); }
+function syncHud() {
+  [...bellyEl.children].forEach((el, i) => el.classList.toggle("on", i < sim.player.belly));
+  heartsEl.textContent = "♥ " + sim.npcs.reduce((a, n) => a + n.favor, 0);
+  const p = sim.player;
+  const foodNear = p.carrying || nearestLooseFood(sim, p.x, p.y, 110);
+  document.getElementById("btnEat").classList.toggle("glow", !!foodNear);
+  const npcNear = sim.npcs.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < 190);
+  document.getElementById("btnShare").classList.toggle("glow", !!foodNear && npcNear);
+  document.getElementById("btnMeow").classList.toggle("glow", p.eats >= 1 && p.meows === 0);
+}
+const seedChip = document.getElementById("seedChip");
+seedChip.textContent = "種子 " + seed;
+const toastEl = document.getElementById("toast");
+function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); setTimeout(() => toastEl.classList.remove("on"), 1800); }
+seedChip.onclick = async () => {
+  const url = location.origin + location.pathname + "?seed=" + encodeURIComponent(seed);
+  try { if (navigator.share) await navigator.share({ title: "焗米大世界", text: "來我的世界喵一聲", url }); else throw 0; }
+  catch (e) { try { await navigator.clipboard.writeText(url); toast("種子連結複製好了！"); } catch (_) { toast(url); } }
+};
+document.getElementById("newSeed").onclick = () => {
+  location.search = "?seed=jumi" + Math.floor(Math.random() * 90000 + 10000);
+};
+
+// ---------- 輸入 ----------
+let started = false, startT = performance.now();
+document.getElementById("startBtn").onclick = () => {
+  audio(); started = true; startT = performance.now();
+  document.getElementById("intro").classList.add("hide");
+  shout("飯呢？！"); SFX.meow(false);
+};
+const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
+cv.addEventListener("pointerdown", (e) => { audio(); joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; });
+addEventListener("pointermove", (e) => { if (joy.active && e.pointerId === joy.id) { joy.dx = e.clientX - joy.ox; joy.dy = e.clientY - joy.oy; } });
+addEventListener("pointerup", (e) => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = 0; } });
+addEventListener("pointercancel", () => { joy.active = false; joy.dx = joy.dy = 0; });
+const keys = {};
+addEventListener("keydown", (e) => {
+  keys[e.key.toLowerCase()] = true; audio();
+  if (e.key === " ") { e.preventDefault(); verbMeow(sim); }
+  if (e.key.toLowerCase() === "e") verbGrabDrop(sim);
+  if (e.key.toLowerCase() === "f") verbEat(sim);
+  if (e.key.toLowerCase() === "q") verbShare(sim);
+  if (e.key === "Shift") verbDash(sim);
+});
+addEventListener("keyup", (e) => keys[e.key.toLowerCase()] = false);
+function bindBtn(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); audio(); fn(); });
+}
+bindBtn("btnMeow", () => verbMeow(sim));
+bindBtn("btnDash", () => verbDash(sim));
+bindBtn("btnGrab", () => verbGrabDrop(sim));
+bindBtn("btnEat", () => verbEat(sim));
+bindBtn("btnShare", () => verbShare(sim));
+function readInput() {
+  let mx = 0, my = 0;
+  if (joy.active) { const d = Math.hypot(joy.dx, joy.dy); if (d > 12) { const s = Math.min(1, d / 70); mx = joy.dx / d * s; my = joy.dy / d * s; } }
+  if (keys["a"] || keys["arrowleft"]) mx -= 1;
+  if (keys["d"] || keys["arrowright"]) mx += 1;
+  if (keys["w"] || keys["arrowup"]) my -= 1;
+  if (keys["s"] || keys["arrowdown"]) my += 1;
+  sim.input = { mx, my };
+}
+
+// ---------- 繪圖 ----------
+function drawSprite(key, x, y, h, flip = 1, rot = 0, squash = 1) {
+  const img = IMG[key]; if (!ready(img)) return;
+  const w = h * img.naturalWidth / img.naturalHeight;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(flip * squash, 2 - squash > 0 ? 1 / Math.sqrt(squash) : 1);
+  ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
+}
+function shadow(x, y, rx) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, y, rx, rx * .32, 0, 0, 7); ctx.fill(); }
+function drawLandmark(L, t) {
+  ctx.save(); ctx.translate(L.x, L.y);
+  if (L.kind === "watertower") {
+    ctx.strokeStyle = "#8a6bb5"; ctx.lineWidth = 13;
+    for (const sx of [-46, 46]) { ctx.beginPath(); ctx.moveTo(sx, 70); ctx.lineTo(sx * .55, -60); ctx.stroke(); }
+    ctx.fillStyle = "#c98a4b"; ctx.beginPath(); ctx.ellipse(0, -95, 78, 58, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#a86a32"; ctx.beginPath(); ctx.moveTo(-82, -118); ctx.lineTo(0, -178); ctx.lineTo(82, -118); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffe9a8"; ctx.font = "900 40px sans-serif"; ctx.textAlign = "center"; ctx.fillText("喵", 0, -82);
+  } else if (L.kind === "lantern") {
+    const pulse = 1 + Math.sin(t * 3) * .05;
+    const glow = ctx.createRadialGradient(0, -90, 10, 0, -90, 190);
+    glow.addColorStop(0, "rgba(255,170,60,.55)"); glow.addColorStop(1, "rgba(255,170,60,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -90, 190, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 80); ctx.lineTo(0, -30); ctx.stroke();
+    ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.ellipse(0, -95, 72 * pulse, 62 * pulse, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,220,120,.8)"; ctx.lineWidth = 4;
+    for (const k of [-.6, -.3, 0, .3, .6]) { ctx.beginPath(); ctx.ellipse(0, -95, Math.abs(72 * k) + 4, 62 * pulse, 0, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = "#ffe9a8"; ctx.font = "900 52px sans-serif"; ctx.textAlign = "center"; ctx.fillText("喵", 0, -76);
+  } else {
+    const beam = t * .7;
+    ctx.save(); ctx.translate(0, -215); ctx.rotate(beam);
+    const bg2 = ctx.createLinearGradient(0, 0, 520, 0);
+    bg2.addColorStop(0, "rgba(255,240,170,.5)"); bg2.addColorStop(1, "rgba(255,240,170,0)");
+    ctx.fillStyle = bg2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(520, -70); ctx.lineTo(520, 70); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? "#e63946" : "#f4f1de";
+      const w0 = 62 - i * 7; ctx.fillRect(-w0 / 2, 60 - (i + 1) * 52, w0, 52); }
+    ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(0, -215, 26, 0, 7); ctx.fill();
+    ctx.fillStyle = "#333"; ctx.beginPath(); ctx.moveTo(-34, -228); ctx.lineTo(0, -268); ctx.lineTo(34, -228); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  // 香氣波紋：目標一眼懂
+  for (let i = 0; i < 2; i++) {
+    const ph = (t * .45 + i * .5) % 1;
+    ctx.strokeStyle = `rgba(255,233,168,${.5 * (1 - ph)})`; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(L.x, L.y - 60, 60 + ph * 150, 0, 7); ctx.stroke();
+  }
+  ctx.fillStyle = "#fff"; ctx.font = "900 30px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 6;
+  ctx.fillText(L.name, L.x, L.y + 118); ctx.shadowBlur = 0;
+}
+function drawStall(s, t) {
+  ctx.save(); ctx.translate(s.x, s.y);
+  if (s.tipped) ctx.rotate(Math.sin(t * 30) * .04 + .16);
+  shadow(0, s.h / 2 + 8, s.w * .55);
+  ctx.fillStyle = s.closed ? "#4c4c58" : `hsl(${s.hue} 45% 34%)`;
+  ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+  if (s.closed) {
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 4;
+    for (let y = -s.h / 2 + 12; y < s.h / 2; y += 16) { ctx.beginPath(); ctx.moveTo(-s.w / 2, y); ctx.lineTo(s.w / 2, y); ctx.stroke(); }
+    ctx.fillStyle = "#ffd166"; ctx.font = "900 40px sans-serif"; ctx.textAlign = "center"; ctx.fillText("?", 0, 14);
+  } else {
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? "#fff" : `hsl(${s.hue} 85% 58%)`;
+      ctx.fillRect(-s.w / 2 - 8 + i * (s.w + 16) / 6, -s.h / 2 - 30, (s.w + 16) / 6, 34); }
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-s.w / 2, s.h / 2 - 26, s.w, 26);
+    const n = Math.min(3, s.stock);
+    const KIND_SPRITE = { fish:"food2-fish", salmon:"food3-salmon", chicken:"food2-chicken", corn:"food3-sausage",
+      bubbletea:"food2-bubbletea", can:"food2-can", shrimp:"food3-shrimp", oyster:"food5-oyster",
+      stinkytofu:"food5-stinkytofu", wheelcake:"food5-wheelcake", watermelon:"food3-watermelon" };
+    for (let i = 0; i < n; i++) drawSprite(KIND_SPRITE[s.foods[i % s.foods.length]], -40 + i * 40, s.h / 2 - 22, 40);
+    if (s.grill) { ctx.fillStyle = `rgba(255,${120 + Math.sin(t * 9) * 60 | 0},30,.85)`;
+      ctx.beginPath(); ctx.ellipse(0, -6, 52, 15, 0, 0, 7); ctx.fill(); }
+    if (s.ice) { ctx.fillStyle = "rgba(155,231,255,.8)"; ctx.fillRect(-58, -22, 116, 30);
+      ctx.fillStyle = "#e8fbff"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("冰", 0, 2); }
+  }
+  ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.font = "900 24px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 5;
+  ctx.fillText(s.closed ? "鐵門攤" : s.name, s.x, s.y - s.h / 2 - 42); ctx.shadowBlur = 0;
+}
+let camX = WORLD.w / 2, camY = WORLD.h / 2, camScale = .3;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = now / 1000;
+  // 固定步進（決定性 + 不受幀率影響）
+  frame.acc = Math.min(.12, (frame.acc || 0) + Math.min(.05, (now - (frame.last || now)) / 1000));
+  frame.last = now;
+  readInput();
+  while (frame.acc >= 1 / 60) { step(sim, 1 / 60); frame.acc -= 1 / 60; }
+  drainEvents(); syncHud();
+
+  // 相機：開場全景看見 3 地標 → 拉近跟隨
+  const p = sim.player;
+  const introK = started ? Math.min(1, (now - startT) / 2400) : 0;
+  const ease = 1 - Math.pow(1 - introK, 3);
+  const fitScale = Math.min(VW / 1960, VH / WORLD.h); // 開場剛好框住 3 地標
+  const playScale = Math.min(VW, VH) / 620;
+  camScale = fitScale + (playScale - fitScale) * ease;
+  const tx = WORLD.w / 2 + (p.x - WORLD.w / 2) * ease;
+  const ty = (WORLD.h / 2 - 300) + (p.y - (WORLD.h / 2 - 300)) * ease;
+  camX += (tx - camX) * .08; camY += (ty - camY) * .08;
+  const halfW = VW / 2 / camScale, halfH = VH / 2 / camScale;
+  camX = Math.max(halfW * .55, Math.min(WORLD.w - halfW * .55, camX));
+  camY = Math.max(halfH * .55, Math.min(WORLD.h - halfH * .55, camY));
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#160a2e"; ctx.fillRect(0, 0, VW, VH);
+  ctx.translate(VW / 2, VH / 2); ctx.scale(camScale, camScale); ctx.translate(-camX, -camY);
+  ctx.drawImage(bg, 0, 0);
+  // 水波
+  ctx.strokeStyle = "rgba(155,231,255,.5)"; ctx.lineWidth = 4;
+  for (let i = 0; i < 9; i++) { const y = (i * 190 + t * 46) % 1600;
+    ctx.beginPath(); ctx.arc(2280 + Math.sin(t * 2 + i) * 26, y, 42, .3, 2.8); ctx.stroke(); }
+  // 柵欄/捷徑門
+  ctx.fillStyle = "#7a5a34";
+  ctx.fillRect(1306, 0, 28, 370); ctx.fillRect(1306, 480, 28, 170);
+  if (!sim.gateOpen) { ctx.fillStyle = "#a33"; ctx.fillRect(1306, 370, 28, 110);
+    ctx.fillStyle = "#fff"; ctx.font = "900 26px sans-serif"; ctx.textAlign = "center"; ctx.fillText("鎖", 1320, 435); }
+  else { ctx.fillStyle = "rgba(124,252,152,.35)"; ctx.fillRect(1300, 370, 40, 110); }
+  for (const z of ZONES) drawLandmark(z.landmark, t);
+  for (const s of sim.stalls) drawStall(s, t);
+  for (const b of sim.boxes) {
+    const wig = b.inside ? Math.sin(t * 7) * 3 : 0;
+    shadow(b.x, b.y + 30, 40);
+    ctx.fillStyle = "#c98a4b"; ctx.fillRect(b.x - 36 + wig, b.y - 34, 72, 64);
+    ctx.strokeStyle = "#8a5a26"; ctx.lineWidth = 5; ctx.strokeRect(b.x - 36 + wig, b.y - 34, 72, 64);
+    ctx.beginPath(); ctx.moveTo(b.x - 36 + wig, b.y - 2); ctx.lineTo(b.x + 36 + wig, b.y - 2); ctx.stroke();
+    if (b.inside) { ctx.fillStyle = "#fff"; ctx.font = "900 26px sans-serif"; ctx.textAlign = "center"; ctx.fillText("!", b.x + wig, b.y - 46); }
+  }
+  // 食物（最近一口發光引導）
+  const nearFood = nearestLooseFood(sim, p.x, p.y, 9999);
+  for (const f of sim.foods) {
+    if (f.state === "carried" || f.state === "gull") continue;
+    const bobY = Math.sin(t * 4 + f.x) * 3;
+    shadow(f.x, f.y + 16, 24);
+    if (f === nearFood && started) { ctx.strokeStyle = `rgba(255,176,32,${.6 + Math.sin(t * 6) * .35})`; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(f.x, f.y - 14, 40 + Math.sin(t * 6) * 6, 0, 7); ctx.stroke(); }
+    if (f.cooked) { ctx.fillStyle = "rgba(255,140,40,.35)"; ctx.beginPath(); ctx.arc(f.x, f.y - 16, 36, 0, 7); ctx.fill(); }
+    if (f.chilled) { ctx.fillStyle = "rgba(155,231,255,.4)"; ctx.beginPath(); ctx.arc(f.x, f.y - 16, 36, 0, 7); ctx.fill(); }
+    drawSprite(f.sprite, f.x, f.y + 14 + bobY, 52, 1, Math.sin(t * 3 + f.y) * .12);
+  }
+  // 依 y 排序的角色
+  const actors = [
+    ...sim.npcs.map((n) => ({ y: n.y, draw: () => {
+      shadow(n.x, n.y + 26, 32);
+      const hop = n.hopT > 0 ? Math.abs(Math.sin(n.hopT * 14)) * 20 : 0;
+      drawSprite(n.sprite, n.x, n.y + 28 - hop, 92, n.tx >= n.x ? 1 : -1);
+      ctx.fillStyle = "#fff"; ctx.font = "800 21px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+      ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 4;
+      ctx.fillText(n.name, n.x, n.y - 72 - hop); ctx.shadowBlur = 0;
+      if (n.favor > 0) { ctx.fillStyle = "#ff8fb8"; ctx.font = "900 24px sans-serif";
+        ctx.fillText("♥".repeat(Math.min(5, n.favor)), n.x, n.y - 98 - hop); }
+    } })),
+    { y: sim.vacuum.y, draw: () => { const v = sim.vacuum; shadow(v.x, v.y + 28, 40);
+      drawSprite("enemy2-vacuum", v.x, v.y + 30, 96, p.x >= v.x ? 1 : -1, Math.sin(t * 10) * .05);
+      if (v.state === "chase") { ctx.fillStyle = "#ff3d3d"; ctx.font = "900 34px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("!", v.x, v.y - 76 + Math.sin(t * 8) * 4); } } },
+    { y: p.y + 1, draw: () => {
+      shadow(p.x, p.y + 30, 38);
+      const moving = Math.hypot(p.vx, p.vy) > 20;
+      const squash = p.dashT > 0 ? 1.35 : moving ? 1 + Math.sin(t * 14) * .09 : 1 + Math.sin(t * 3) * .03;
+      const tilt = moving ? Math.sin(t * 14) * .07 : Math.sin(t * 1.6) * .05; // 歪頭看世界
+      drawSprite("jumi", p.x, p.y + 34, 118, p.face, tilt, squash);
+      if (p.carrying) drawSprite(p.carrying.sprite, p.x + p.face * 30, p.y - 66 + Math.sin(t * 6) * 4, 48);
+      if (p.belly === 0 && started) { ctx.fillStyle = "#ffe9a8"; ctx.font = "900 27px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+        ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 5;
+        ctx.fillText("飯呢？", p.x, p.y - 104 + Math.sin(t * 5) * 5); ctx.shadowBlur = 0; }
+    } },
+  ].sort((a, b) => a.y - b.y);
+  for (const a of actors) a.draw();
+  for (const g of sim.gulls) {
+    shadow(g.x + 26, g.y + 90, 26);
+    drawSprite("seagull", g.x, g.y + 20, 74, Math.cos(g.ang) >= 0 ? 1 : -1, Math.sin(t * 11 + g.ang) * .18);
+    if (g.carrying) drawSprite(g.carrying.sprite, g.x, g.y + 52, 44);
+  }
+  // 粒子/聲波/飄字
+  for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.t += 1 / 60;
+    if (q.t > q.life) { parts.splice(i, 1); continue; }
+    q.x += q.vx / 60; q.y += q.vy / 60; q.vy += 520 / 60;
+    ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.color;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.size, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += 1 / 60; r.r += (r.max - r.r) * .16;
+    if (r.t > .65) { rings.splice(i, 1); continue; }
+    ctx.strokeStyle = `rgba(255,255,255,${.85 * (1 - r.t / .65)})`; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,61,126,${.6 * (1 - r.t / .65)})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r * .82, 0, 7); ctx.stroke(); }
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.t += 1 / 60;
+    if (f.t > 1.1) { floaters.splice(i, 1); continue; }
+    ctx.globalAlpha = 1 - f.t / 1.1; ctx.fillStyle = f.color;
+    ctx.font = `900 ${f.size}px 'PingFang TC',sans-serif`; ctx.textAlign = "center";
+    ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 5;
+    ctx.fillText(f.text, f.x, f.y - f.t * 64); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+
+  // 螢幕空間：地標香氣箭頭 + 搖桿 + 霧眼暗角
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (started) for (const z of ZONES) {
+    const L = z.landmark;
+    const sx = VW / 2 + (L.x - camX) * camScale, sy = VH / 2 + (L.y - 60 - camY) * camScale;
+    if (sx > 50 && sx < VW - 50 && sy > 90 && sy < VH - 190) continue;
+    const cx = Math.max(46, Math.min(VW - 46, sx)), cy = Math.max(104, Math.min(VH - 210, sy));
+    const ang = Math.atan2(sy - cy, sx - cx);
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = "rgba(20,8,40,.72)"; ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.rotate(ang); ctx.fillStyle = "#ffb020";
+    ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(6, -10); ctx.lineTo(6, 10); ctx.closePath(); ctx.fill();
+    ctx.rotate(-ang); ctx.fillStyle = "#fff"; ctx.font = "900 17px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(L.name, 0, 6); ctx.restore();
+  }
+  if (joy.active) {
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.beginPath(); ctx.arc(joy.ox, joy.oy, 58, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,176,32,.85)"; ctx.beginPath();
+    ctx.arc(joy.ox + Math.max(-46, Math.min(46, joy.dx)), joy.oy + Math.max(-46, Math.min(46, joy.dy)), 27, 0, 7); ctx.fill();
+  }
+  const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .42, VW / 2, VH / 2, Math.max(VW, VH) * .78);
+  vg.addColorStop(0, "rgba(20,10,40,0)"); vg.addColorStop(1, "rgba(20,10,40,.42)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
+}
+requestAnimationFrame(frame);
+window.__jumi = { sim, verbMeow, verbDash, verbEat, verbShare, verbGrabDrop, step,
+  start: () => document.getElementById("startBtn").click() };
+</script>
+</body></html>
