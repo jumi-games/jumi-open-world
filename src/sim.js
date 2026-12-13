@@ -27,7 +27,7 @@ export const HUNGER = {
   snack: 12, standard: 30, feast: 45, drink: 4,
   autoMeowAt: 80, autoMeowWarnSec: 4, autoMeowCooldownSec: 45,
 };
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // kind: snack 小點 / standard 標準餐；cooked|chilled 升級 feast
 const FOOD_KINDS = {
@@ -45,25 +45,32 @@ export const foodRelief = (f) =>
 const STALL_DEFS = [
   { id: "alley-trash", zone: "alley", name: "巷口垃圾桶", x: 760, y: 240, foods: ["fish", "sausage"] },
   { id: "alley-grandma", zone: "alley", name: "阿嬤的碗", x: 250, y: 610, foods: ["can", "fish"], owner: "grandma" },
-  { id: "mkt-chicken", zone: "market", name: "鹽酥雞攤", x: 1250, y: 300, foods: ["chicken", "stinkytofu"], owner: "boss" },
-  { id: "mkt-fish", zone: "market", name: "魚攤", x: 1650, y: 560, foods: ["fish", "salmon", "shrimp"], owner: "fishboss" },
-  { id: "mkt-grill", zone: "market", name: "烤玉米攤", x: 2050, y: 300, foods: ["corn", "sausage"], grill: true },
-  { id: "mkt-tea", zone: "market", name: "珍奶攤", x: 1300, y: 620, foods: ["bubbletea", "wheelcake"] },
+  { id: "mkt-chicken", zone: "market", name: "鹽酥雞攤", x: 1250, y: 300, foods: ["chicken", "stinkytofu"], owner: "boss", cat: "hot" },
+  { id: "mkt-fish", zone: "market", name: "魚攤", x: 1650, y: 560, foods: ["fish", "salmon", "shrimp"], owner: "fishboss", cat: "fish" },
+  { id: "mkt-grill", zone: "market", name: "烤玉米攤", x: 2050, y: 300, foods: ["corn", "sausage"], grill: true, cat: "hot" },
+  { id: "mkt-tea", zone: "market", name: "珍奶攤", x: 1300, y: 620, foods: ["bubbletea", "wheelcake"], cat: "drink" },
   { id: "park-trash", zone: "parking", name: "停車場垃圾桶", x: 700, y: 1250, foods: ["sausage", "chicken"] },
   { id: "park-picnic", zone: "park", name: "野餐墊", x: 1250, y: 1200, foods: ["wheelcake", "watermelon", "corn"] },
   { id: "park-ice", zone: "park", name: "冰桶", x: 2050, y: 900, foods: ["salmon", "watermelon"], ice: true },
-  { id: "river-fisher", zone: "river", name: "釣客的桶", x: 700, y: 1600, foods: ["fish", "shrimp"], owner: "fisher" },
+  { id: "river-fisher", zone: "river", name: "釣客的桶", x: 700, y: 1600, foods: ["fish", "shrimp"], owner: "fisher", cat: "fish" },
   { id: "river-drain", zone: "river", name: "排水口", x: 1900, y: 1750, foods: ["oyster", "fish"] },
 ];
 // NPC 7 隻，態度 -100..100 會變（分享/喵/抓/砸中都改）
 const NPC_DEFS = [
-  { id: "grandma", name: "巷口阿嬤", sprite: "customer-rabbit", x: 460, y: 600, zone: "alley", kind: "human", attitude: 20 },
-  { id: "boss", name: "鹽酥雞老闆", sprite: "customer-pig", x: 1350, y: 420, zone: "market", kind: "human", attitude: -10 },
-  { id: "fishboss", name: "魚攤老闆", sprite: "customer-dog", x: 1750, y: 640, zone: "market", kind: "human", attitude: 0 },
-  { id: "olddog", name: "停車場老狗", sprite: "customer-dog", x: 500, y: 1200, zone: "parking", kind: "animal", attitude: 10 },
-  { id: "pigeonking", name: "鴿子王", sprite: "customer-penguin", x: 1500, y: 1150, zone: "park", kind: "animal", attitude: -20 },
-  { id: "straycat", name: "流浪橘貓", sprite: "jumi", x: 1050, y: 950, zone: "park", kind: "cat", attitude: 0 },
-  { id: "fisher", name: "河堤釣客", sprite: "customer-rabbit", x: 820, y: 1660, zone: "river", kind: "human", attitude: 10 },
+  { id: "grandma", name: "巷口阿嬤", sprite: "customer-rabbit", zone: "alley", kind: "human", attitude: 20,
+    home: { x: 460, y: 600 }, work: { x: 1150, y: 650 } },
+  { id: "boss", name: "鹽酥雞老闆", sprite: "customer-pig", zone: "market", kind: "human", attitude: -10,
+    home: { x: 1900, y: 650 }, work: { x: 1250, y: 430 } },
+  { id: "fishboss", name: "魚攤老闆", sprite: "customer-dog", zone: "market", kind: "human", attitude: 0,
+    home: { x: 2150, y: 620 }, work: { x: 1650, y: 700 } },
+  { id: "olddog", name: "停車場老狗", sprite: "customer-dog", zone: "parking", kind: "animal", attitude: 10,
+    home: { x: 420, y: 1180 }, work: { x: 700, y: 1100 } },
+  { id: "pigeonking", name: "鴿子王", sprite: "customer-penguin", zone: "park", kind: "animal", attitude: -20,
+    home: { x: 1650, y: 1000 }, work: { x: 1250, y: 1150 } },
+  { id: "straycat", name: "流浪橘貓", sprite: "jumi", zone: "park", kind: "cat", attitude: 0, nightWork: true,
+    home: { x: 1850, y: 1250 }, work: { x: 1050, y: 950 } },
+  { id: "fisher", name: "河堤釣客", sprite: "customer-rabbit", zone: "river", kind: "human", attitude: 10, nightWork: true,
+    home: { x: 1150, y: 1750 }, work: { x: 760, y: 1660 } },
 ];
 // 水／休息／躲藏點（衝突與回復都繞著它們）
 export const SPOTS = [
@@ -78,6 +85,82 @@ export const SPOTS = [
   { id: "tree-top", kind: "climb", name: "大樹", x: 1650, y: 1140 },
   { id: "car-top", kind: "climb", name: "老車頂", x: 420, y: 960 },
 ];
+
+
+// ---------- 環境：日夜＋天氣（真連動，不是裝飾） ----------
+// clockMin 從 9:00 起，1 真實秒 = 1 遊戲分鐘（一天 24 分鐘真實時間）
+export function phaseForClock(clockMin) {
+  const m = ((clockMin % 1440) + 1440) % 1440;
+  if (m >= 5 * 60 && m < 8 * 60) return "dawn";
+  if (m >= 8 * 60 && m < 17 * 60) return "day";
+  if (m >= 17 * 60 && m < 20 * 60) return "dusk";
+  return "night";
+}
+const WEATHERS = ["sunny", "cloudy", "rain", "wind"];
+// 夜裡市場攤關門（closed 同步在 step；這裡也即時判斷，防外部直接改 env）
+export const stallClosed = (sim, stall) =>
+  !!stall.closed || (sim.env.phase === "night" && stall.zone === "market");
+// 經濟：庫存少→貴；雨天魚便宜、熱食貴；黃昏晚餐尖峰貴、清晨便宜
+export function stallPrice(sim, stall) {
+  let mul = stall.stock <= 0 ? 1.6 : stall.stock === 1 ? 1.45 : stall.stock === 2 ? 1.25
+    : stall.stock === 3 ? 1.1 : 1;
+  if (sim.env.weather === "rain") {
+    if (stall.cat === "fish") mul *= 0.8;
+    else if (stall.cat === "hot") mul *= 1.3;
+  }
+  if (sim.env.phase === "dusk") mul *= 1.1;
+  else if (sim.env.phase === "dawn") mul *= 0.95;
+  else if (sim.env.phase === "night" && stall.zone === "market") mul *= 1.2;
+  stall.priceMul = Math.max(0.5, Math.min(2, +mul.toFixed(3)));
+  return stall.priceMul;
+}
+function applyEnv(sim, prevPhase = null) {
+  for (const st of sim.stalls) {
+    st.closed = sim.env.phase === "night" && st.zone === "market";
+    stallPrice(sim, st);
+  }
+  if (prevPhase && prevPhase !== sim.env.phase) {
+    if (sim.env.phase === "dawn") { // 清晨市場開攤補貨
+      for (const st of sim.stalls) if (st.zone === "market") st.stock = Math.max(st.stock, 6);
+      emit(sim, "market-open", {});
+    }
+    if (sim.env.phase === "night") emit(sim, "market-closed", {});
+    for (const n of sim.npcs) n.wanderT = Math.min(n.wanderT, 0.5); // 換班：往新錨點走
+  }
+}
+// NPC 日程錨點：白天上班、夜裡回家；釣客/流浪貓夜裡反而活躍
+export function npcAnchor(npc, phase) {
+  return npc.schedule?.[phase] || npc.home;
+}
+function makeSchedule(d) {
+  if (d.nightWork) return { dawn: d.home, day: d.work, dusk: d.work, night: d.work };
+  const lateWork = d.id === "boss" || d.id === "fishboss"; // 市場攤做到黃昏
+  return { dawn: d.work, day: d.work, dusk: lateWork ? d.work : d.home, night: d.home };
+}
+
+// ---------- 小遊戲節點（走近可進既有小遊戲，五區分散） ----------
+export const GAME_NODES = [
+  { id: "node-dont-press", name: "不要按", icon: "👆", x: 650, y: 180, url: "https://jumi-games.pages.dev/games/dont-press/" },
+  { id: "node-photo-ugly", name: "醜照大賽", icon: "📸", x: 180, y: 520, url: "https://jumi-games.pages.dev/games/photo-ugly/" },
+  { id: "node-night-market", name: "夜市收音戰", icon: "🏮", x: 1700, y: 180, url: "https://jumi-games.pages.dev/games/night-market/" },
+  { id: "node-meow-shout", name: "大聲喵", icon: "📣", x: 1150, y: 520, url: "https://jumi-games.pages.dev/games/meow-shout/" },
+  { id: "node-place-first", name: "先到先吃", icon: "🍽", x: 2150, y: 560, url: "https://jumi-games.pages.dev/games/place-first/" },
+  { id: "node-racing", name: "巷口賽車", icon: "🏎", x: 650, y: 950, url: "https://jumi-games.pages.dev/games/racing/" },
+  { id: "node-beyblade", name: "陀螺大戰", icon: "🌀", x: 250, y: 1350, url: "https://jumi-games.pages.dev/games/beyblade/" },
+  { id: "node-cat-stack", name: "疊貓貓", icon: "🐱", x: 1300, y: 950, url: "https://jumi-games.pages.dev/games/cat-stack/" },
+  { id: "node-hatch-monster", name: "孵怪物", icon: "🥚", x: 1650, y: 850, url: "https://jumi-games.pages.dev/games/hatch-monster/" },
+  { id: "node-belly-rub", name: "摸肚子", icon: "🤲", x: 2000, y: 1250, url: "https://jumi-games.pages.dev/games/belly-rub/" },
+  { id: "node-fishing", name: "河堤釣魚", icon: "🎣", x: 700, y: 1700, url: "https://jumi-games.pages.dev/games/fishing/" },
+  { id: "node-mouse-hunt", name: "抓老鼠", icon: "🐭", x: 1500, y: 1650, url: "https://jumi-games.pages.dev/games/mouse-hunt/" },
+];
+export function nearestGameNode(sim, maxD = 140) {
+  let best = null, bd = maxD;
+  for (const n of GAME_NODES) {
+    const d = Math.hypot(n.x - sim.player.x, n.y - sim.player.y);
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best;
+}
 
 // 主線 6（開場玩到結局）+ 支線 6；結局 3 由當下狀態決定，不鎖路線
 export const MAIN_QUESTS = [
@@ -119,16 +202,23 @@ export function createSim(seedStr) {
       autoMeowWarnT: 0, autoMeowCd: 0,
       eats: 0, shares: 0, meows: 0, drinks: 0, rests: 0, tilts: 0, zone: null },
     fame: { noisy: 0, kind: 0, greedy: 0 }, noise: 0,
+    env: { clockMin: 9 * 60, phase: "day", weather: "sunny" },
+    weatherT: 90, windAng: 0, _nearNodeId: null, _regressT: 0,
     stalls: [], npcs: [], gulls: [], foods: [], boxes: [], keeper: null,
     visited: new Set(), questsDone: new Set(), sideDone: new Set(), ending: null,
     input: { mx: 0, my: 0 },
   };
   for (const d of STALL_DEFS)
     sim.stalls.push({ ...d, x: d.x + jit(30), y: d.y + jit(24), w: 150, h: 96,
-      stock: 6, tipped: 0, repairT: 0, hue: Math.floor(rng() * 360), giftCd: 0 });
-  for (const d of NPC_DEFS)
-    sim.npcs.push({ ...d, x: d.x + jit(40), y: d.y + jit(40), r: 26, vx: 0, vy: 0,
-      hopT: 0, fleeT: 0, wanderT: rng() * 3, tx: d.x, ty: d.y, home: { x: d.x, y: d.y }, giftCd: 0 });
+      stock: 6, tipped: 0, repairT: 0, hue: Math.floor(rng() * 360), giftCd: 0,
+      closed: false, priceMul: 1 });
+  for (const d of NPC_DEFS) {
+    const schedule = makeSchedule(d), start = schedule[sim.env.phase];
+    sim.npcs.push({ ...d, x: start.x + jit(40), y: start.y + jit(40), r: 26, vx: 0, vy: 0,
+      hopT: 0, fleeT: 0, wanderT: rng() * 3, tx: start.x, ty: start.y,
+      home: { ...d.home }, work: { ...d.work }, schedule,
+      baseline: d.attitude, memory: { shares: 0, scratches: 0, meows: 0 }, giftCd: 0 });
+  }
   for (let i = 0; i < 4; i++)
     sim.gulls.push({ id: "gull" + i, x: 1200 + rng() * 900, y: 900 + rng() * 700, r: 22,
       state: "circle", cx: 1300 + rng() * 800, cy: 1000 + rng() * 600, ang: rng() * 6.28,
@@ -142,6 +232,8 @@ export function createSim(seedStr) {
   // 出生旁一口魚：10 秒內吃到第一口，不用讀字
   const first = spawnFood(sim, "fish", SPAWN.x - 110, SPAWN.y + 120, 0, 0);
   first.protected = true;
+  sim.weatherT = 75 + rng() * 45; // 第一次天氣轉換（決定性）
+  applyEnv(sim);
   updateQuests(sim, true);
   return sim;
 }
@@ -263,8 +355,9 @@ function doMeow(sim, auto = false) {
   // 連動 A：附近 NPC 依態度反應——朋友送飯、討厭你的跑開/罵
   for (const n of sim.npcs) {
     if (dist(p, n) > radius) continue;
-    n.hopT = 0.5;
-    if (n.attitude >= 40 && n.giftCd <= 0) {
+    n.hopT = 0.5; n.memory.meows++;
+    const giftAt = (sim.env.phase === "night" && (n.id === "fisher" || n.id === "straycat")) ? 15 : 40;
+    if (n.attitude >= giftAt && n.giftCd <= 0) {
       n.giftCd = 40;
       const kind = n.kind === "cat" ? "fish" : "can";
       spawnFood(sim, kind, n.x, n.y, (p.x - n.x) * 1.4, (p.y - n.y) * 1.4 - 50);
@@ -288,7 +381,7 @@ function doMeow(sim, auto = false) {
     const d = Math.max(30, dist(p, f)); f.vx += ((f.x - p.x) / d) * 240; f.vy += ((f.y - p.y) / d) * 240;
   }
   if (full && !p.hidden) for (const s of sim.stalls)
-    if (!s.closed && s.tipped === 0 && dist(p, s) < radius + 40) tipStall(sim, s, "meow");
+    if (!stallClosed(sim, s) && s.tipped === 0 && dist(p, s) < radius + 40) tipStall(sim, s, "meow");
   // 連動 D：太吵引管理員（躲起來不引）
   if (!p.hidden && sim.noise >= 6 && sim.keeper.state === "patrol") {
     sim.keeper.state = "investigate"; sim.keeper.tx = p.x; sim.keeper.ty = p.y;
@@ -299,11 +392,12 @@ function doMeow(sim, auto = false) {
 }
 export function verbMeow(sim) {
   const p = sim.player;
-  if (p.meowCd > 0) return false;
+  if (p.meowCd > 0) { emit(sim, "verb-miss", { verb: "meow", reason: "cooldown" }); return false; }
   p.meowCd = 1.1;
   return doMeow(sim, false);
 }
 function tipStall(sim, s, cause) {
+  if (stallClosed(sim, s)) return; // 夜裡市場關門，震不翻
   s.tipped = 1; s.repairT = 14;
   const n = Math.min(s.stock, 3); s.stock -= n;
   for (let i = 0; i < n; i++) {
@@ -320,7 +414,7 @@ function tipStall(sim, s, cause) {
 // 抓/推：抓攤震食物、抓 NPC 惹毛、抓海鷗（躲著偷襲更有效）、推箱子
 export function verbScratch(sim) {
   const p = sim.player;
-  if (p.scratchCd > 0) return false;
+  if (p.scratchCd > 0) { emit(sim, "verb-miss", { verb: "scratch", reason: "cooldown" }); return false; }
   p.scratchCd = 0.7; p.dashT = 0.18; // 小衝刺＝抓的位移
   emit(sim, "scratch", { hidden: p.hidden });
   let acted = false;
@@ -332,12 +426,13 @@ export function verbScratch(sim) {
     acted = true;
   }
   for (const n of sim.npcs) if (dist(p, n) < 110) {
+    n.memory.scratches++;
     bumpAttitude(sim, n, n.kind === "cat" ? -8 : -25, "scratch");
     n.fleeT = 2.5; emit(sim, "npc-scratched", { npc: n.id });
     chain(sim, "scratch-npc", { npc: n.id }); acted = true;
   }
   for (const s of sim.stalls)
-    if (!s.closed && s.tipped === 0 && Math.abs(p.x - s.x) < s.w / 2 + 46 && Math.abs(p.y - s.y) < s.h / 2 + 46) {
+    if (!stallClosed(sim, s) && s.tipped === 0 && Math.abs(p.x - s.x) < s.w / 2 + 46 && Math.abs(p.y - s.y) < s.h / 2 + 46) {
       tipStall(sim, s, "scratch"); acted = true;
     }
   if (!acted) { // 抓空氣也算：附近食物被撥動
@@ -358,7 +453,7 @@ export function verbGrabDrop(sim) {
     emit(sim, "drop", { kind: f.kind }); return true;
   }
   const f = nearestLooseFood(sim, p.x, p.y, 95);
-  if (!f) return false;
+  if (!f) { emit(sim, "verb-miss", { verb: "grab", reason: "no-food" }); return false; }
   f.state = "carried"; p.carrying = f;
   emit(sim, "grab", { kind: f.kind }); return true;
 }
@@ -374,7 +469,7 @@ export function verbEat(sim) {
       emit(sim, "drink", { spot: water.id, hunger: p.hunger });
       updateQuests(sim); return true;
     }
-    return false;
+    emit(sim, "verb-miss", { verb: "eat", reason: "no-food" }); return false;
   }
   if (p.carrying === f) p.carrying = null;
   sim.foods.splice(sim.foods.indexOf(f), 1);
@@ -394,15 +489,22 @@ export function verbEat(sim) {
 export function verbShare(sim) {
   const p = sim.player;
   const f = p.carrying || nearestLooseFood(sim, p.x, p.y, 110);
-  if (!f) return false;
+  if (!f) { emit(sim, "verb-miss", { verb: "share", reason: "no-food" }); return false; }
   let npc = null, bd = 200;
   for (const n of sim.npcs) { const d = dist(p, n); if (d < bd) { bd = d; npc = n; } }
-  if (!npc) return false;
+  if (!npc) { emit(sim, "verb-miss", { verb: "share", reason: "no-npc" }); return false; }
   if (p.carrying === f) p.carrying = null;
   sim.foods.splice(sim.foods.indexOf(f), 1);
   const relief = foodRelief(f);
   let gain = relief >= HUNGER.feast ? 30 : relief >= HUNGER.standard ? 20 : 10;
   if (npc.kind === "cat") gain = Math.round(gain * 1.5);
+  // 經濟連動：貴的食物分享更值錢（找最近賣這款的攤定價，倍率與增益都夾上下限）
+  let priceMul = 1, pd = 650;
+  for (const st of sim.stalls) if (st.foods.includes(f.kind)) {
+    const d = dist(p, st); if (d < pd) { pd = d; priceMul = stallPrice(sim, st); }
+  }
+  gain = clamp(Math.round(gain * clamp(priceMul, 0.7, 1.6)), 5, 45);
+  npc.memory.shares++;
   bumpAttitude(sim, npc, gain, "share");
   npc.hopT = 0.8; p.shares++; sim.fame.kind += gain;
   emit(sim, "share", { npc: npc.id, kind: f.kind, gain, attitude: npc.attitude });
@@ -451,7 +553,7 @@ export function verbHide(sim) {
 const DIRS = ["右邊", "右下", "下面", "左下", "左邊", "左上", "上面", "右上"];
 export function verbTilt(sim) {
   const p = sim.player;
-  if (p.tiltT > 0) return false;
+  if (p.tiltT > 0) { emit(sim, "verb-miss", { verb: "tilt", reason: "cooldown" }); return false; }
   p.tiltT = 1.2; p.tilts++;
   // 找最近的「有意義的東西」：食物/水/休息/危險
   const cands = [];
@@ -482,16 +584,17 @@ export function verbTilt(sim) {
 // 聲音/氣味方向字幕（白內障輔助）：只給方向+種類，不給精確位置
 export function senseClues(sim) {
   const p = sim.player, out = [];
+  const radius = sim.env.weather === "rain" ? 450 : 900; // 雨天氣味被沖淡
   const push = (x, y, label) => {
     const d = Math.hypot(x - p.x, y - p.y);
-    if (d < 130 || d > 900) return;
+    if (d < 130 || d > radius) return;
     const ang = Math.atan2(y - p.y, x - p.x);
     const idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
     out.push({ label, dir: DIRS[idx], d });
   };
-  const f = nearestLooseFood(sim, p.x, p.y, 900);
+  const f = nearestLooseFood(sim, p.x, p.y, radius);
   if (f) push(f.x, f.y, "食物香");
-  for (const s of sim.stalls) if (!s.closed && s.stock > 0) push(s.x, s.y, s.name + "的味道");
+  for (const s of sim.stalls) if (!stallClosed(sim, s) && s.stock > 0) push(s.x, s.y, s.name + "的味道");
   if (sim.keeper.state === "chase") push(sim.keeper.x, sim.keeper.y, "管理員腳步");
   return out.sort((a, b) => a.d - b.d).slice(0, 2);
 }
@@ -504,6 +607,40 @@ export function step(sim, dt) {
   p.meowCd = Math.max(0, p.meowCd - dt); p.scratchCd = Math.max(0, p.scratchCd - dt);
   p.hurtCd = Math.max(0, p.hurtCd - dt); p.tiltT = Math.max(0, p.tiltT - dt);
   sim.noise = Math.max(0, sim.noise - dt * 0.35);
+
+  // 環境步進：1 真實秒 = 1 遊戲分鐘；天氣每 75–120 秒（步進時間）決定性轉換
+  sim.env.clockMin += dt;
+  if (sim.env.clockMin >= 1440) { sim.env.clockMin -= 1440; sim.day++; emit(sim, "day-change", { day: sim.day }); }
+  const newPhase = phaseForClock(sim.env.clockMin);
+  if (newPhase !== sim.env.phase) {
+    const prev = sim.env.phase; sim.env.phase = newPhase;
+    emit(sim, "phase-change", { phase: newPhase }); applyEnv(sim, prev);
+  }
+  sim.weatherT -= dt;
+  if (sim.weatherT <= 0) {
+    const others = WEATHERS.filter((w) => w !== sim.env.weather);
+    sim.env.weather = others[Math.floor(sim.rng() * others.length)];
+    if (sim.env.weather === "wind") sim.windAng = sim.rng() * Math.PI * 2;
+    sim.weatherT = 75 + sim.rng() * 45;
+    emit(sim, "weather-change", { weather: sim.env.weather }); applyEnv(sim);
+  }
+  for (const st of sim.stalls) { st.closed = sim.env.phase === "night" && st.zone === "market"; stallPrice(sim, st); }
+  // 態度緩慢回歸基準（每真實分鐘靠 1）；朋友（>=30）記得你，不跌破 30
+  sim._regressT += dt;
+  while (sim._regressT >= 60) {
+    sim._regressT -= 60;
+    for (const n of sim.npcs) {
+      const floor = n.attitude >= 30 ? Math.max(n.baseline, 30) : n.baseline;
+      if (n.attitude > floor) n.attitude = Math.max(floor, n.attitude - 1);
+      else if (n.attitude < n.baseline) n.attitude = Math.min(n.baseline, n.attitude + 1);
+    }
+  }
+  // 小遊戲節點走近提示（節流：進範圍只發一次，離開才重置）
+  const nearNode = nearestGameNode(sim);
+  if ((nearNode?.id || null) !== sim._nearNodeId) {
+    sim._nearNodeId = nearNode?.id || null;
+    if (nearNode) emit(sim, "game-node-near", { id: nearNode.id });
+  }
 
   // 飢餓數學：+1.2/真實分鐘
   p.hunger = clamp(p.hunger + (HUNGER.perMinute / 60) * sdt, 0, HUNGER.max);
@@ -577,6 +714,9 @@ export function step(sim, dt) {
       continue;
     }
     if (f.state !== "loose") continue;
+    if (sim.env.weather === "wind") { // 風把散落食物吹走
+      f.vx += Math.cos(sim.windAng) * 150 * dt; f.vy += Math.sin(sim.windAng) * 150 * dt;
+    }
     f.x += f.vx * dt; f.y += f.vy * dt;
     f.vx *= Math.pow(0.12, dt); f.vy *= Math.pow(0.12, dt);
     f.x = clamp(f.x, 24, WORLD.w - 24); f.y = clamp(f.y, 24, 1840);
@@ -608,14 +748,23 @@ export function step(sim, dt) {
   for (const n of sim.npcs) {
     n.hopT = Math.max(0, n.hopT - dt); n.fleeT = Math.max(0, n.fleeT - dt);
     n.giftCd = Math.max(0, n.giftCd - dt); n.wanderT -= dt;
+    const anchor = npcAnchor(n, sim.env.phase);
     if (n.fleeT > 0) { n.tx = n.x + (n.x - p.x) * 2; n.ty = n.y + (n.y - p.y) * 2; }
     else if (n.wanderT <= 0) {
       n.wanderT = 2.5 + sim.rng() * 3;
-      n.tx = n.home.x + (sim.rng() * 2 - 1) * 200; n.ty = n.home.y + (sim.rng() * 2 - 1) * 160;
+      n.tx = anchor.x + (sim.rng() * 2 - 1) * 200; n.ty = anchor.y + (sim.rng() * 2 - 1) * 160;
+    }
+    // 夜裡釣客/流浪貓活躍：靠近就可能主動送飯（機率比白天高，態度門檻低）
+    if (sim.env.phase === "night" && (n.id === "fisher" || n.id === "straycat")
+        && n.giftCd <= 0 && n.attitude >= 0 && dist(p, n) < 560 && sim.rng() < dt / 18) {
+      n.giftCd = 45;
+      const kind = n.kind === "cat" ? "fish" : "can";
+      spawnFood(sim, kind, n.x, n.y, (p.x - n.x) * 1.4, (p.y - n.y) * 1.4 - 50);
+      emit(sim, "npc-gift", { npc: n.id, kind, night: true }); chain(sim, "night-gift", { npc: n.id });
     }
     const d = Math.hypot(n.tx - n.x, n.ty - n.y);
     if (d > 14) {
-      const sp = n.fleeT > 0 ? 210 : 72;
+      const sp = n.fleeT > 0 ? 210 : Math.hypot(anchor.x - n.x, anchor.y - n.y) > 300 ? 135 : 72;
       n.x += ((n.tx - n.x) / d) * sp * dt; n.y += ((n.ty - n.y) / d) * sp * dt;
       collideCircle(sim, n);
     }
@@ -623,13 +772,14 @@ export function step(sim, dt) {
   // 海鷗搶食
   for (const g of sim.gulls) {
     g.diveCd -= dt; g.scaredT = Math.max(0, g.scaredT - dt);
+    if (sim.env.weather === "rain" && g.state === "dive") { g.state = "circle"; g.diveCd = 2; g.target = null; }
     if (g.state === "circle" || g.state === "flee") {
-      g.ang += dt * (g.state === "flee" ? 2.2 : 0.9);
+      g.ang += dt * (g.state === "flee" ? 2.2 : 0.9) * (sim.env.weather === "wind" ? 1.6 : 1);
       const R = g.state === "flee" ? 340 : 200;
       const tx = g.cx + Math.cos(g.ang) * R, ty = g.cy + Math.sin(g.ang) * R * 0.6;
       g.x += (tx - g.x) * Math.min(1, dt * 2.2); g.y += (ty - g.y) * Math.min(1, dt * 2.2);
       if (g.state === "flee" && g.scaredT <= 0) g.state = "circle";
-      if (g.state === "circle" && g.diveCd <= 0 && !g.carrying) {
+      if (g.state === "circle" && g.diveCd <= 0 && !g.carrying && sim.env.weather !== "rain") {
         const f = sim.foods.filter((x) => x.state === "loose" && !x.protected)
           .sort((a, b) => dist(g, a) - dist(g, b))[0];
         if (f && dist(g, f) < 640 && Math.hypot(f.vx, f.vy) < 80) { g.state = "dive"; g.target = f; }
@@ -639,7 +789,7 @@ export function step(sim, dt) {
       const f = g.target;
       if (!f || f.state !== "loose") { g.state = "circle"; g.diveCd = 2; }
       else {
-        const d = dist(g, f), sp = 440 * dt;
+        const d = dist(g, f), sp = (sim.env.weather === "wind" ? 580 : 440) * dt;
         g.x += ((f.x - g.x) / Math.max(1, d)) * sp; g.y += ((f.y - g.y) / Math.max(1, d)) * sp;
         if (d < 30) { f.state = "gull"; g.carrying = f; g.state = "carry"; emit(sim, "gull-grab", { kind: f.kind }); }
       }
@@ -658,10 +808,10 @@ export function step(sim, dt) {
   const k = sim.keeper;
   k.coolT = Math.max(0, k.coolT - dt);
   const dp = dist(k, p);
-  const canSee = !p.hidden && dp < 460;
+  const canSee = !p.hidden && dp < (sim.env.phase === "night" ? 260 : 460);
   if (k.state === "patrol" && canSee && sim.noise >= 5) { k.state = "chase"; k.chaseT = 0; emit(sim, "keeper-chase", {}); }
   if (k.state === "investigate") {
-    if (canSee && dp < 380) { k.state = "chase"; k.chaseT = 0; emit(sim, "keeper-chase", {}); }
+    if (canSee && dp < (sim.env.phase === "night" ? 220 : 380)) { k.state = "chase"; k.chaseT = 0; emit(sim, "keeper-chase", {}); }
     else if (Math.hypot(k.tx - k.x, k.ty - k.y) < 50) { k.state = "patrol"; sim.noise = Math.min(sim.noise, 3); }
   }
   if (k.state === "chase") {
@@ -678,7 +828,7 @@ export function step(sim, dt) {
   }
   const kd = Math.hypot(ktx - k.x, kty - k.y);
   if (kd > 10 && k.coolT <= 0) {
-    const sp = (k.state === "chase" ? 252 : 128) * dt;
+    const sp = (k.state === "chase" ? 252 : 128) * (sim.env.weather === "rain" ? 0.72 : 1) * dt;
     k.x += ((ktx - k.x) / kd) * sp; k.y += ((kty - k.y) / kd) * sp;
     collideCircle(sim, k); // 箱子/攤位擋得住他
   }
@@ -710,8 +860,9 @@ export function serialize(sim) {
     player: { x: Math.round(p.x), y: Math.round(p.y), hunger: +p.hunger.toFixed(2),
       eats: p.eats, shares: p.shares, meows: p.meows, drinks: p.drinks, rests: p.rests, tilts: p.tilts },
     fame: sim.fame, visited: [...sim.visited],
+    env: { clockMin: +sim.env.clockMin.toFixed(2), phase: sim.env.phase, weather: sim.env.weather },
     questsDone: [...sim.questsDone], sideDone: [...sim.sideDone], ending: sim.ending,
-    npcs: sim.npcs.map((n) => ({ id: n.id, attitude: n.attitude, x: Math.round(n.x), y: Math.round(n.y) })),
+    npcs: sim.npcs.map((n) => ({ id: n.id, attitude: n.attitude, x: Math.round(n.x), y: Math.round(n.y), memory: { ...n.memory } })),
     stalls: sim.stalls.map((s) => ({ id: s.id, stock: s.stock })),
     boxes: sim.boxes.map((b) => ({ x: Math.round(b.x), y: Math.round(b.y), inside: b.inside })),
     counters: sim.counters,
@@ -719,16 +870,28 @@ export function serialize(sim) {
 }
 export function deserialize(json) {
   const d = JSON.parse(json);
-  if (d.v !== SAVE_VERSION) throw new Error("save version mismatch: " + d.v);
+  if (d.v !== SAVE_VERSION && d.v !== 3) throw new Error("save version mismatch: " + d.v);
   const sim = createSim(d.seed);
+  // v3 遷移：env/memory 補預設（createSim 已給）；v4 還原 env，phase 由 clockMin 推導校正
+  if (d.env) {
+    sim.env.clockMin = d.env.clockMin;
+    sim.env.weather = WEATHERS.includes(d.env.weather) ? d.env.weather : "sunny";
+    sim.env.phase = phaseForClock(sim.env.clockMin);
+  }
   sim.t = d.t; sim.day = d.day; sim.fame = d.fame; sim.ending = d.ending;
   Object.assign(sim.player, d.player);
   sim.visited = new Set(d.visited);
   sim.questsDone = new Set(d.questsDone); sim.sideDone = new Set(d.sideDone);
-  for (const sn of d.npcs) { const n = sim.npcs.find((x) => x.id === sn.id); if (n) Object.assign(n, sn); }
+  for (const sn of d.npcs) {
+    const n = sim.npcs.find((x) => x.id === sn.id); if (!n) continue;
+    const { memory, ...rest } = sn;
+    Object.assign(n, rest);
+    n.memory = { shares: 0, scratches: 0, meows: 0, ...(memory || {}) };
+  }
   for (const ss of d.stalls) { const s = sim.stalls.find((x) => x.id === ss.id); if (s) s.stock = ss.stock; }
   d.boxes.forEach((sb, i) => { if (sim.boxes[i]) Object.assign(sim.boxes[i], sb); });
   sim.counters = d.counters || {};
+  applyEnv(sim);
   sim.events = [];
   return sim;
 }

@@ -8,32 +8,58 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff;touch-action:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;pointer-events:none}
-#bellybar{width:150px;height:22px;border:3px solid rgba(255,255,255,.6);border-radius:99px;background:rgba(20,8,40,.6);overflow:hidden}
+/* HUD 一層：肚子+♥ / 任務 / 天氣時段 / 種子選單，總高 ~50px */
+#topbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:6;
+  display:flex;align-items:center;gap:7px;pointer-events:none}
+#hud{display:flex;align-items:center;gap:6px;background:rgba(20,8,40,.6);border:2px solid rgba(255,255,255,.35);
+  border-radius:99px;padding:5px 10px 5px 7px}
+#bellybar{width:76px;height:18px;border:2px solid rgba(255,255,255,.6);border-radius:99px;background:rgba(20,8,40,.6);overflow:hidden;flex:none}
 #bellyfill{height:100%;width:45%;background:linear-gradient(90deg,#ff8a00,#ffb020);border-radius:99px;transition:width .3s}
 #bellybar.pop{animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
 @keyframes pop{40%{transform:scale(1.15)}}
-#hearts{margin-top:5px;font-weight:900;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.5);color:#ffd6ec}
-#quest{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;
-  background:rgba(20,8,40,.65);border:2px solid #ffb020;border-radius:99px;padding:9px 18px;
-  font-weight:900;font-size:17px;white-space:nowrap;pointer-events:none}
-#seedbar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;display:flex;gap:8px}
-.chip{min-height:48px;padding:8px 11px;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:rgba(20,8,40,.6);color:#fff;font-weight:900;font-size:13px;cursor:pointer}
+#hearts{font-weight:900;font-size:15px;text-shadow:0 2px 0 rgba(0,0,0,.5);color:#ffd6ec;white-space:nowrap}
+#quest{flex:1;min-width:0;max-width:360px;margin-inline:auto;text-align:center;background:rgba(20,8,40,.65);border:2px solid #ffb020;border-radius:99px;
+  padding:8px 10px;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#envChip{flex:none;background:rgba(20,8,40,.65);border:2px solid rgba(255,255,255,.4);border-radius:99px;
+  padding:7px 10px;font-size:17px;line-height:1;white-space:nowrap}
+#seedbar{flex:none;pointer-events:auto}
+.chip{min-width:48px;min-height:48px;padding:6px 10px;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:rgba(20,8,40,.65);color:#fff;font-weight:900;font-size:15px;cursor:pointer}
 .chip:active{transform:scale(.94)}
-@media(max-width:560px){#seedbar{top:calc(58px + env(safe-area-inset-top))}#bellybar{width:104px}}
-#btns{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;display:grid;
-  grid-template-columns:64px 64px 92px;grid-template-rows:64px 64px 92px;gap:10px;align-items:end;justify-items:end}
-.vbtn{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:rgba(58,22,80,.85);color:#fff;
-  font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.4);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.vbtn small{font-size:10px;font-weight:800;opacity:.85;margin-top:2px}
-.vbtn:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.4)}
-.vbtn.glow{animation:glow .55s ease-in-out infinite alternate;background:#ff8a00}
-.vbtn.on{background:#2e9e5b}
+#seedMenu{position:fixed;top:calc(62px + env(safe-area-inset-top));right:10px;z-index:9;display:none;flex-direction:column;gap:8px;align-items:stretch}
+#seedMenu.open{display:flex}
+#seedMenu .chip{text-align:center}
+/* 動詞鈕：右下緊湊兩排（上排 4×48、下排 54+54+喵72），覆蓋下屏 ~16% */
+#btns{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.brow{display:flex;gap:6px;align-items:flex-end}
+.vbtn{width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:rgba(58,22,80,.88);color:#fff;
+  font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4);padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
+  transition:opacity .18s,background .18s,filter .18s}
+.vbtn small{font-size:9px;font-weight:800;opacity:.85}
+.vbtn.mid{width:54px;height:54px;font-size:17px}
+.vbtn:active,.vbtn.pressed{transform:translateY(3px) scale(.93);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.vbtn.ready{background:#ff8a00;opacity:1;scale:1.07;animation:readyGlow .55s ease-in-out infinite alternate}
+.vbtn.dim{opacity:.52;filter:saturate(.55)}
+.vbtn.on{background:#2e9e5b;opacity:1}
+.vbtn.miss{animation:missShake .38s ease-in-out;background:#8a2a3a;opacity:1;filter:none}
+/* ready 只呼吸光暈、不動幾何：按鈕保持穩定好按（自動化 tap 也不會判不穩定） */
+@keyframes readyGlow{from{box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 0 0 rgba(255,176,32,.85)}
+  to{box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 0 11px rgba(255,176,32,0)}}
+@keyframes missShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-5deg)}
+  45%{transform:translateX(6px) rotate(5deg)}70%{transform:translateX(-4px)}85%{transform:translateX(3px)}}
 @keyframes glow{from{box-shadow:0 0 0 0 rgba(255,176,32,.9)}to{box-shadow:0 0 0 14px rgba(255,176,32,0)}}
-#btnMeow{grid-column:3;grid-row:2/4;width:92px;height:92px;font-size:34px;background:#ff3d7e}
-#btnTilt{grid-column:1;grid-row:1}#btnHide{grid-column:2;grid-row:1}#btnShare{grid-column:3;grid-row:1}
-#btnScratch{grid-column:1;grid-row:3}#btnGrab{grid-column:2;grid-row:3}#btnEat{grid-column:1;grid-row:2}
+#btnMeow{width:72px;height:72px;font-size:27px;background:#ff3d7e}
+#btnMeow.ready{background:#ff3d7e}
+#playNode{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));z-index:8;
+  min-height:64px;min-width:140px;max-width:76vw;padding:8px 18px;border-radius:99px;border:4px solid #fff;cursor:pointer;
+  background:#2e9e5b;color:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.4);
+  display:none;animation:readyGlow .55s ease-in-out infinite alternate;white-space:nowrap}
+#playNode.show{display:block}
+#playNode:active{transform:translateX(-50%) translateY(4px) scale(.96)}
+#bigToast{position:fixed;inset:auto 0 62% 0;text-align:center;font-size:clamp(34px,10vw,54px);font-weight:900;
+  text-shadow:0 4px 0 rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:8}
+#bigToast.on{animation:zone 1.9s ease-out}
 #shout{position:fixed;inset:auto 0 32% 0;text-align:center;font-size:clamp(36px,10vw,64px);font-weight:900;
   text-shadow:0 4px 0 #ff3d7e,0 8px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:7}
 #shout.on{animation:shout .95s ease-out}
@@ -46,9 +72,11 @@ html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang T
   text-shadow:0 3px 0 rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:7}
 #warn.on{opacity:1;animation:blink .4s ease-in-out infinite alternate}
 @keyframes blink{from{transform:scale(1)}to{transform:scale(1.12)}}
-#caption{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;max-width:46vw;
-  background:rgba(0,0,0,.55);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.5;pointer-events:none;white-space:pre-line}
-#toast{position:fixed;left:50%;bottom:calc(248px + env(safe-area-inset-bottom));transform:translateX(-50%);
+/* caption 單行圖示+箭頭（白內障輔助，少字） */
+#caption{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;max-width:150px;
+  background:rgba(0,0,0,.55);border-radius:99px;padding:7px 13px;font-weight:900;font-size:19px;line-height:1.15;
+  pointer-events:none;white-space:nowrap;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:calc(222px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:18px;
   background:rgba(20,8,40,.88);border:2px solid #ffb020;color:#ffe9a8;font-weight:900;padding:10px 18px;
   border-radius:99px;opacity:0;pointer-events:none;z-index:8;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
@@ -62,27 +90,35 @@ html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang T
   animation:glow .6s ease-in-out infinite alternate}
 .bigbtn:active{transform:translateY(5px)}
 #ending{background:linear-gradient(180deg,rgba(27,16,53,.82),rgba(27,16,53,.35) 70%)}
-@media(max-width:560px){#caption{bottom:auto;top:calc(112px + env(safe-area-inset-top));max-width:54vw}}
 </style></head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud"><div id="bellybar"><div id="bellyfill"></div></div><div id="hearts">♥ 0</div></div>
-<div id="quest">🍗 吃第一口</div>
-<div id="seedbar">
+<div id="topbar">
+  <div id="hud"><div id="bellybar"><div id="bellyfill"></div></div><div id="hearts">♥0</div></div>
+  <div id="quest">🍗 吃第一口</div>
+  <div id="envChip" aria-label="天氣與時段">🌅☀️</div>
+  <div id="seedbar"><button class="chip" id="seedToggle" aria-label="種子選單">🌱</button></div>
+</div>
+<div id="seedMenu">
   <button class="chip" id="seedChip" aria-label="複製種子連結"></button>
   <button class="chip" id="newSeed" aria-label="換一個世界">換世界</button>
   <button class="chip" id="resetBtn" aria-label="重新開始">重來</button>
 </div>
 <div id="btns">
-  <button class="vbtn" id="btnTilt">歪頭<small>聞一聞</small></button>
-  <button class="vbtn" id="btnHide">躲<small>爬/睡</small></button>
-  <button class="vbtn" id="btnShare">分享<small>給朋友</small></button>
-  <button class="vbtn" id="btnEat">吃<small>啊嗚</small></button>
-  <button class="vbtn" id="btnScratch">抓<small>推/撞</small></button>
-  <button class="vbtn" id="btnGrab">叼<small>拿/放</small></button>
-  <button class="vbtn" id="btnMeow">喵！</button>
+  <div class="brow">
+    <button class="vbtn" id="btnTilt" aria-label="歪頭聞一聞">歪頭<small>聞</small></button>
+    <button class="vbtn" id="btnHide" aria-label="躲">躲<small>爬/睡</small></button>
+    <button class="vbtn" id="btnShare" aria-label="分享">分享<small>給朋友</small></button>
+    <button class="vbtn" id="btnGrab" aria-label="叼">叼<small>拿/放</small></button>
+  </div>
+  <div class="brow">
+    <button class="vbtn mid" id="btnScratch" aria-label="抓">抓<small>推/撞</small></button>
+    <button class="vbtn mid" id="btnEat" aria-label="吃">吃<small>啊嗚</small></button>
+    <button class="vbtn" id="btnMeow" aria-label="喵">喵！</button>
+  </div>
 </div>
-<div id="shout"></div><div id="zoneToast"></div><div id="warn"></div>
+<button id="playNode" aria-label="玩小遊戲">🎮 玩</button>
+<div id="shout"></div><div id="zoneToast"></div><div id="bigToast"></div><div id="warn"></div>
 <div id="caption"></div><div id="toast"></div>
 <div class="overlay" id="intro">
   <h1>焗米：今天也要吃飽</h1>
@@ -95,9 +131,12 @@ html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang T
   <button class="bigbtn" id="againBtn">再玩一天</button>
 </div>
 <script type="module">
-import { createSim, step, verbMeow, verbScratch, verbEat, verbShare, verbGrabDrop,
+// namespace import：新接口（GAME_NODES/env/verb-miss）還沒落地也不會整頁 crash，
+// 落地後自動接上（SIM.GAME_NODES / SIM.nearestGameNode / sim.env 都是用時才讀）。
+import * as SIM from "../src/sim.js";
+const { createSim, step, verbMeow, verbScratch, verbEat, verbShare, verbGrabDrop,
   verbHide, verbTilt, nearestLooseFood, senseClues, currentQuest, serialize, deserialize,
-  WORLD, ZONES, SPOTS, ENDINGS } from "../src/sim.js";
+  WORLD, ZONES, SPOTS, ENDINGS } = SIM;
 
 const params = new URLSearchParams(location.search);
 const seed = params.get("seed") || "jumi001";
@@ -112,6 +151,36 @@ if (!params.get("new")) {
 function save() { try { localStorage.setItem(SAVE_KEY, serialize(sim)); } catch (e) {} }
 setInterval(save, 4000);
 addEventListener("beforeunload", save);
+
+// ---------- 新系統接口（防禦性 guard：工程同事落地前後都能跑） ----------
+// ?phase=night&weather=rain 可預覽色調（QA 用）；正式狀態以 sim.env 為準。
+let envOverride = (params.get("phase") || params.get("weather"))
+  ? { phase: params.get("phase") || "day", weather: params.get("weather") || "sunny" } : null;
+function curEnv() {
+  const e = envOverride || sim.env || {};
+  return { phase: e.phase || "day", weather: e.weather || "sunny", clockMin: e.clockMin };
+}
+let nodesOverride = null; // 測試注入（同 setBotInput 性質）；正式用 SIM.GAME_NODES
+function gameNodes() {
+  const n = nodesOverride || SIM.GAME_NODES;
+  return Array.isArray(n) ? n.filter((x) => x && isFinite(x.x) && isFinite(x.y)) : [];
+}
+const NODE_NEAR_D = 160;
+function nearestNode() {
+  const nodes = gameNodes(); if (!nodes.length) return null;
+  if (!nodesOverride && typeof SIM.nearestGameNode === "function") {
+    try {
+      const r = SIM.nearestGameNode(sim, NODE_NEAR_D);
+      if (!r) return null;
+      if (typeof r === "string") return nodes.find((n) => n.id === r) || null;
+      if (r.node) return r.node;
+      if (isFinite(r.x)) return r;
+    } catch (e) { /* 接口形狀未定就退回自己算距離 */ }
+  }
+  const p = sim.player; let best = null, bd = NODE_NEAR_D;
+  for (const n of nodes) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = n; } }
+  return best;
+}
 
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let VW = 0, VH = 0, DPR = 1;
@@ -221,10 +290,17 @@ const SFX = {
   pop() { tone(500, 900, .09, "sine", .12); },
   hurt() { tone(700, 300, .25); noiseSfx(.2, .12, 500); },
   good() { [660, 880, 1100].forEach((f, i) => setTimeout(() => tone(f, f, .18, "sine", .14), i * 110)); },
+  miss() { tone(230, 130, .2, "square", .09); setTimeout(() => tone(180, 110, .16, "sine", .1), 90); }, // 低音「嗯…」
+  tick() { tone(720, 720, .05, "sine", .05); },
+  rain() { noiseSfx(.8, .1, 1800); },
+  wind() { noiseSfx(.9, .12, 500); tone(320, 560, .7, "sine", .05); },
+  chime() { [523, 784].forEach((f, i) => setTimeout(() => tone(f, f, .25, "sine", .12), i * 140)); },
 };
 
 // ---------- FX ----------
 const parts = [], rings = [], floaters = [];
+const rainDrops = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), s: .7 + Math.random() * .7 }));
+const windLeaves = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), s: .6 + Math.random(), ph: Math.random() * 6.28 }));
 let shake = 0, hitstop = 0;
 function burst(x, y, n, color, sp = 220, life = .7, size = 6) {
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random());
@@ -236,7 +312,76 @@ const shoutEl = document.getElementById("shout"), zoneEl = document.getElementBy
 function shout(text) { shoutEl.textContent = text; shoutEl.classList.remove("on"); void shoutEl.offsetWidth; shoutEl.classList.add("on"); }
 let toastTimer = 0;
 function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2000); }
+const bigToastEl = document.getElementById("bigToast");
+function bigToast(t) { bigToastEl.textContent = t; bigToastEl.classList.remove("on"); void bigToastEl.offsetWidth; bigToastEl.classList.add("on"); }
 
+// ---------- P1：每個動詞按下 100ms 內必有聲光回饋 ----------
+// 成功照舊（事件驅動）；無目標/冷卻 → 抖鈕 + 焗米搖頭小喊（≤5字）+ 低音 + 短 toast 指路。
+let headShakeT = 0;
+const VERB_BTN = { meow: "btnMeow", scratch: "btnScratch", grab: "btnGrab", drop: "btnGrab",
+  eat: "btnEat", drink: "btnEat", share: "btnShare", hide: "btnHide", tilt: "btnTilt" };
+function normVerb(v) {
+  const s = String(v || "").toLowerCase();
+  for (const k of ["meow", "scratch", "grab", "eat", "share", "hide", "tilt"]) if (s.includes(k)) return k;
+  return s;
+}
+function verbMissFeedback(rawVerb, reason) {
+  const verb = normVerb(rawVerb), p = sim.player;
+  const btn = document.getElementById(VERB_BTN[verb] || "");
+  if (btn) { btn.classList.remove("miss"); void btn.offsetWidth; btn.classList.add("miss");
+    setTimeout(() => btn.classList.remove("miss"), 420); }
+  headShakeT = .45; SFX.miss();
+  if (navigator.vibrate) navigator.vibrate(35);
+  const foodNear = p.carrying || nearestLooseFood(sim, p.x, p.y, 110);
+  const npcNear = sim.npcs.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < 200);
+  let cry = "沒東西喵", hint = "聞聞看👃";
+  if (verb === "eat") { cry = "沒東西喵"; hint = "聞聞看👃"; }
+  else if (verb === "grab") { cry = "沒東西喵"; hint = "附近沒食物🍗"; }
+  else if (verb === "share") {
+    if (!foodNear) { cry = "沒食物喵"; hint = "先叼食物🍗"; }
+    else if (!npcNear) { cry = "沒朋友喵"; hint = "找朋友去♥"; }
+  }
+  else if (verb === "meow" || verb === "scratch" || verb === "tilt") { cry = "等等喵"; hint = "等等喵…"; }
+  else if (verb === "hide") { cry = "躲不了喵"; hint = "找草叢🌿"; }
+  floater(p.x, p.y - 96, cry, "#ffd6ec", 30);
+  burst(p.x, p.y - 40, 6, "#c9b8ff", 110, .45, 5);
+  toast(hint);
+}
+// 包一層動詞：立即壓鈕回饋；回 false 且 sim 沒 emit verb-miss（舊接口）就本地補回饋，
+// 新接口有 emit 時交給 drainEvents，避免雙重回饋。
+function pressVerb(verb, fn) {
+  audio();
+  const btn = document.getElementById(VERB_BTN[verb] || "");
+  if (btn) { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 130); }
+  const before = sim.events.length;
+  let ok;
+  try { ok = fn(sim); } catch (e) { ok = false; }
+  if (ok === false && !sim.events.slice(before).some((e) => e.type === "verb-miss"))
+    verbMissFeedback(verb);
+  return ok;
+}
+
+// ---------- 天氣/時段呈現 ----------
+const PHASE_ICON = { dawn: "🌅", day: "🌞", dusk: "🌇", night: "🌙" };
+const WEATHER_ICON = { sunny: "☀️", cloudy: "☁️", rain: "🌧️", wind: "💨" };
+const PHASE_MSG = { dawn: "天亮了🌅", day: "白天了☀️", dusk: "夜市開了🏮", night: "夜深了🌙" };
+const WEATHER_MSG = { sunny: "天晴了☀️", cloudy: "陰天了☁️", rain: "下雨了！🌧️", wind: "起風了💨" };
+let lastEnv = null, lastEnvAnnounceT = 0;
+function announceEnv(env, forceKind) {
+  const now = performance.now();
+  if (lastEnv && now - lastEnvAnnounceT < 800 && !forceKind) return; // 事件+輪詢去重
+  const prev = lastEnv; lastEnv = { ...env }; lastEnvAnnounceT = now;
+  if (!prev || !started) return; // 開場不吵
+  if (env.weather !== prev.weather) {
+    bigToast(WEATHER_MSG[env.weather] || "天氣變了");
+    if (env.weather === "rain") SFX.rain(); else if (env.weather === "wind") SFX.wind(); else SFX.chime();
+  } else if (env.phase !== prev.phase) {
+    bigToast(PHASE_MSG[env.phase] || "時段變了"); SFX.chime();
+  }
+}
+
+const DIR_ARROW = { "右邊": "➡", "右下": "↘", "下面": "⬇", "左下": "↙", "左邊": "⬅", "左上": "↖", "上面": "⬆", "右上": "↗" };
+const CLUE_ICON = { "香味": "🍗", "水聲": "💧", "紙箱味": "📦", "腳步聲": "⚠️", "食物香": "🍗", "管理員腳步": "⚠️" };
 let evCursor = 0;
 function drainEvents() {
   for (; evCursor < sim.events.length; evCursor++) {
@@ -249,7 +394,12 @@ function drainEvents() {
     else if (e.type === "auto-meow-warn") { SFX.warn(); }
     else if (e.type === "auto-meow-cancelled") toast("吃飽了，不叫了");
     else if (e.type === "stall-tipped") { const s = sim.stalls.find((x) => x.id === e.stall); if (s) burst(s.x, s.y, 26, "#ffd166", 300, .8, 7); SFX.crash(); shake = Math.max(shake, 8); hitstop = Math.max(hitstop, .05); }
-    else if (e.type === "scratch") SFX.scratch();
+    else if (e.type === "verb-miss") verbMissFeedback(e.verb, e.reason);
+    else if (e.type === "weather-change") announceEnv({ ...curEnv(), weather: e.weather || curEnv().weather });
+    else if (e.type === "phase-change") announceEnv({ ...curEnv(), phase: e.phase || curEnv().phase });
+    else if (e.type === "game-node-near") { const n = gameNodes().find((x) => x.id === e.id); if (n) showPlayNode(n); }
+    else if (e.type === "scratch") { SFX.scratch(); floater(p.x + p.face * 44, p.y - 78, "抓！", "#ffe9a8", 30);
+      burst(p.x + p.face * 52, p.y - 30, 9, "#fff", 190, .4, 5); }
     else if (e.type === "eat") { floater(p.x, p.y - 70, "啊嗚！", "#ffb020", 34); burst(p.x, p.y - 30, 10, "#ffb020", 150, .5, 5); SFX.eat(); bellyPop(); hitstop = Math.max(hitstop, .04); }
     else if (e.type === "drink") { floater(p.x, p.y - 70, "咕嚕", "#9be7ff", 32); SFX.drink(); }
     else if (e.type === "share") { const n = sim.npcs.find((x) => x.id === e.npc); if (n) { burst(n.x, n.y - 40, 14, "#ff8fb8", 130, .9, 8); floater(n.x, n.y - 84, "♥", "#ff8fb8", 40); } SFX.share(); hitstop = Math.max(hitstop, .04); }
@@ -265,9 +415,18 @@ function drainEvents() {
     else if (e.type === "chilled") { floater(p.x, p.y - 80, "冰鎮！", "#9be7ff", 32); SFX.pop(); }
     else if (e.type === "food-hit-npc") { const n = sim.npcs.find((x) => x.id === e.npc); if (n) burst(n.x, n.y - 50, 16, "#fff", 200, .7, 6); SFX.crash(); }
     else if (e.type === "box-food") { SFX.pop(); floater(p.x, p.y - 80, "魚乾！", "#ffe9a8", 32); }
-    else if (e.type === "grab" || e.type === "hide" || e.type === "climb") SFX.pop();
-    else if (e.type === "rest") { floater(p.x, p.y - 80, "呼嚕…", "#c9b8ff", 32); SFX.drink(); }
-    else if (e.type === "tilt" && e.clue) toast(`${e.clue.dir}有${e.clue.label}（${e.clue.near}）`);
+    else if (e.type === "grab") { SFX.pop(); floater(p.x, p.y - 96, "叼住了！", "#ffe9a8", 30); }
+    else if (e.type === "drop") { SFX.pop(); floater(p.x, p.y - 96, "放下了", "#ffe9a8", 28); }
+    else if (e.type === "hide" || e.type === "crouch") { SFX.pop(); floater(p.x, p.y - 96, "🌿", "#7CFC98", 34);
+      burst(p.x, p.y - 24, 10, "#7CFC98", 130, .55, 6); }
+    else if (e.type === "climb") { SFX.pop(); floater(p.x, p.y - 130, "爬上去了⬆", "#7CFC98", 30); }
+    else if (e.type === "unhide") { SFX.pop(); floater(p.x, p.y - 96, "出來了", "#ffe9a8", 28); }
+    else if (e.type === "rest") { floater(p.x, p.y - 80, "呼嚕…💤", "#c9b8ff", 32); SFX.drink(); }
+    else if (e.type === "tilt") {
+      floater(p.x, p.y - 110, "聞聞👃", "#c9b8ff", 30);
+      burst(p.x, p.y - 70, 7, "#c9b8ff", 90, .6, 5);
+      if (e.clue) toast(`${CLUE_ICON[e.clue.label] || "👃"} ${DIR_ARROW[e.clue.dir] || ""} ${e.clue.near === "很近" ? "●●●" : e.clue.near === "有點遠" ? "●●○" : "●○○"}`);
+    }
     else if (e.type === "quest-done") { toast("✓ " + e.text); SFX.good(); burst(p.x, p.y - 40, 30, "#7CFC98", 260, .9, 6); save(); }
     else if (e.type === "side-done") { toast("★ " + e.text); SFX.good(); save(); }
     else if (e.type === "ending") {
@@ -289,34 +448,79 @@ const bellyBar = document.getElementById("bellybar"), bellyFill = document.getEl
   heartsEl = document.getElementById("hearts"), questEl = document.getElementById("quest"),
   captionEl = document.getElementById("caption");
 function bellyPop() { bellyBar.classList.remove("pop"); void bellyBar.offsetWidth; bellyBar.classList.add("pop"); }
-let captionT = 0;
+let captionT = 0, readyT = 0;
+const envChipEl = document.getElementById("envChip");
+function setVerbState(id, ready) {
+  const el = document.getElementById(id);
+  el.classList.toggle("ready", !!ready);
+  el.classList.toggle("dim", !ready);
+}
 function syncHud(now) {
   const p = sim.player;
   bellyFill.style.width = Math.max(0, 100 - p.hunger) + "%";
   bellyFill.style.background = p.hunger >= 80 ? "#ff3d3d" : p.hunger >= 60 ? "#ff8a00" : "linear-gradient(90deg,#ff8a00,#ffb020)";
   const friends = sim.npcs.filter((n) => n.attitude >= 30).length;
-  heartsEl.textContent = `♥ ${friends}　第 ${sim.day} 天`;
+  heartsEl.textContent = `♥${friends}`;
   const q = currentQuest(sim);
   questEl.textContent = q ? `${q.icon} ${q.text}` : "🌙 今天吃飽了";
-  const foodNear = p.carrying || nearestLooseFood(sim, p.x, p.y, 110);
-  document.getElementById("btnEat").classList.toggle("glow", !!foodNear);
-  const npcNear = sim.npcs.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < 200);
-  document.getElementById("btnShare").classList.toggle("glow", !!foodNear && npcNear);
-  document.getElementById("btnHide").classList.toggle("on", p.hidden);
+  const env = curEnv();
+  envChipEl.textContent = `${PHASE_ICON[env.phase] || "☀️"}${WEATHER_ICON[env.weather] || "☀️"}`;
+  announceEnv(env); // 輪詢兜底（事件沒來也接得到；去重在函式內）
   if (p.autoMeowWarnT > 0) {
     warnEl.textContent = `要叫了！${Math.ceil(p.autoMeowWarnT)}`;
     warnEl.classList.add("on");
   } else warnEl.classList.remove("on");
-  if (now - captionT > 600) { // 聲音/氣味方向字幕（白內障輔助）
+  if (now - readyT > 200) { // 動詞可用性可讀：ready 亮起微跳、dim 半透明但仍可按
+    readyT = now;
+    const foodEat = p.carrying || nearestLooseFood(sim, p.x, p.y, 95);
+    const foodShare = p.carrying || nearestLooseFood(sim, p.x, p.y, 110);
+    const waterNear = SPOTS.some((s) => s.kind === "water" && Math.hypot(s.x - p.x, s.y - p.y) < 130);
+    const npcNear = sim.npcs.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < 200);
+    const spotNear = SPOTS.some((s) => ["rest", "hide", "climb"].includes(s.kind) &&
+      Math.hypot(s.x - p.x, s.y - p.y) < 140) || sim.boxes.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < 110);
+    const scratchTarget = sim.npcs.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < 110) ||
+      sim.stalls.some((s) => !s.closed && s.tipped === 0 && Math.abs(p.x - s.x) < s.w / 2 + 46 && Math.abs(p.y - s.y) < s.h / 2 + 46) ||
+      sim.gulls.some((g) => g.carrying && Math.hypot(g.x - p.x, g.y - p.y) < 130);
+    setVerbState("btnEat", !!foodEat || waterNear);
+    setVerbState("btnShare", !!foodShare && npcNear);
+    setVerbState("btnGrab", !!p.carrying || !!nearestLooseFood(sim, p.x, p.y, 95));
+    setVerbState("btnHide", p.hidden || p.climbing || spotNear);
+    setVerbState("btnScratch", scratchTarget && p.scratchCd <= 0);
+    setVerbState("btnMeow", p.meowCd <= 0);
+    setVerbState("btnTilt", p.tiltT <= 0);
+    document.getElementById("btnHide").classList.toggle("on", p.hidden);
+    syncPlayNode();
+  }
+  if (now - captionT > 600) { // 聲音/氣味方向：單行圖示+箭頭（白內障輔助，少字）
     captionT = now;
     const clues = senseClues(sim);
-    captionEl.textContent = clues.length
-      ? clues.map((c) => `👂 ${c.dir}：${c.label}`).join("\n") : "";
+    captionEl.textContent = clues.map((c) =>
+      `${CLUE_ICON[c.label] || "🍢"}${DIR_ARROW[c.dir] || ""}`).join(" ");
+    captionEl.setAttribute("aria-label", clues.map((c) => `${c.dir}有${c.label}`).join("，"));
     captionEl.style.display = clues.length ? "block" : "none";
   }
 }
+// 小遊戲節點「🎮 玩」鈕（走近出現、離開消失、不擋動詞鈕）
+const playNodeEl = document.getElementById("playNode");
+let playNodeCur = null;
+function showPlayNode(n) {
+  playNodeCur = n;
+  playNodeEl.textContent = `🎮 玩 ${n.icon || ""}${n.name || ""}`.trim();
+  playNodeEl.classList.add("show");
+}
+function syncPlayNode() {
+  const n = nearestNode();
+  if (n) { if (!playNodeCur || playNodeCur.id !== n.id) showPlayNode(n); }
+  else { playNodeCur = null; playNodeEl.classList.remove("show"); }
+}
+playNodeEl.addEventListener("pointerdown", (e) => {
+  e.preventDefault(); audio(); SFX.pop();
+  if (playNodeCur && playNodeCur.url) window.open(playNodeCur.url, "_blank", "noopener");
+});
 const seedChip = document.getElementById("seedChip");
-seedChip.textContent = "種子 " + seed;
+seedChip.textContent = "🌱 種子 " + seed;
+const seedMenu = document.getElementById("seedMenu");
+document.getElementById("seedToggle").onclick = () => { audio(); SFX.tick(); seedMenu.classList.toggle("open"); };
 seedChip.onclick = async () => {
   const url = location.origin + location.pathname + "?seed=" + encodeURIComponent(seed);
   try { if (navigator.share) await navigator.share({ title: "焗米：今天也要吃飽", text: "來我的世界喵一聲", url }); else throw 0; }
@@ -355,26 +559,26 @@ const keys = {};
 addEventListener("keydown", (e) => {
   keys[e.key.toLowerCase()] = true; audio();
   if (e.repeat) return;
-  if (e.key === " ") { e.preventDefault(); verbMeow(sim); }
+  if (e.key === " ") { e.preventDefault(); pressVerb("meow", verbMeow); }
   const k = e.key.toLowerCase();
-  if (k === "e") verbGrabDrop(sim);
-  if (k === "f") verbEat(sim);
-  if (k === "q") verbShare(sim);
-  if (k === "r") verbScratch(sim);
-  if (k === "c") verbHide(sim);
-  if (k === "t") verbTilt(sim);
+  if (k === "e") pressVerb("grab", verbGrabDrop);
+  if (k === "f") pressVerb("eat", verbEat);
+  if (k === "q") pressVerb("share", verbShare);
+  if (k === "r") pressVerb("scratch", verbScratch);
+  if (k === "c") pressVerb("hide", verbHide);
+  if (k === "t") pressVerb("tilt", verbTilt);
 });
 addEventListener("keyup", (e) => keys[e.key.toLowerCase()] = false);
-function bindBtn(id, fn) {
-  document.getElementById(id).addEventListener("pointerdown", (e) => { e.preventDefault(); audio(); fn(); });
+function bindBtn(id, verb, fn) {
+  document.getElementById(id).addEventListener("pointerdown", (e) => { e.preventDefault(); pressVerb(verb, fn); });
 }
-bindBtn("btnMeow", () => verbMeow(sim));
-bindBtn("btnScratch", () => verbScratch(sim));
-bindBtn("btnGrab", () => verbGrabDrop(sim));
-bindBtn("btnEat", () => verbEat(sim));
-bindBtn("btnShare", () => verbShare(sim));
-bindBtn("btnHide", () => verbHide(sim));
-bindBtn("btnTilt", () => verbTilt(sim));
+bindBtn("btnMeow", "meow", verbMeow);
+bindBtn("btnScratch", "scratch", verbScratch);
+bindBtn("btnGrab", "grab", verbGrabDrop);
+bindBtn("btnEat", "eat", verbEat);
+bindBtn("btnShare", "share", verbShare);
+bindBtn("btnHide", "hide", verbHide);
+bindBtn("btnTilt", "tilt", verbTilt);
 let botInput = null;
 function readInput() {
   if (botInput) { sim.input = botInput; return; }
@@ -466,11 +670,31 @@ function drawStall(s, t) {
     ctx.beginPath(); ctx.ellipse(0, -6, 52, 15, 0, 0, 7); ctx.fill(); }
   if (s.ice) { ctx.fillStyle = "rgba(155,231,255,.8)"; ctx.fillRect(-58, -22, 116, 30);
     ctx.fillStyle = "#e8fbff"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("冰", 0, 2); }
+  if (s.closed) { ctx.fillStyle = "rgba(8,10,40,.55)"; ctx.fillRect(-s.w / 2 - 8, -s.h / 2 - 30, s.w + 16, s.h + 30);
+    ctx.font = "34px sans-serif"; ctx.textAlign = "center"; ctx.fillText("🌙", 0, 8); }
   ctx.restore();
-  label(s.name, s.x, s.y - s.h / 2 - 42, 23);
+  label(s.closed ? s.name + "・打烊" : s.name, s.x, s.y - s.h / 2 - 42, 23, s.closed ? "#9aa3c7" : "#fff");
 }
 
-let camX = 1200, camY = 800, camScale = .3;
+// 小遊戲招牌：木牌 icon+名字，走近發光（按鈕在 DOM 層）
+function drawGameNode(n, t) {
+  const p = sim.player, near = Math.hypot(n.x - p.x, n.y - p.y) < NODE_NEAR_D;
+  const bob = Math.sin(t * 3 + n.x * .01) * 4;
+  shadow(n.x, n.y + 34, 44);
+  ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(n.x, n.y + 34); ctx.lineTo(n.x, n.y - 26 + bob); ctx.stroke();
+  const text = `${n.icon || "🎮"} ${n.name || "小遊戲"}`;
+  ctx.font = "900 25px 'PingFang TC',sans-serif";
+  const w = Math.max(104, ctx.measureText(text).width + 34), h = 52;
+  if (near) { ctx.strokeStyle = `rgba(124,252,152,${.65 + Math.sin(t * 6) * .3})`; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(n.x, n.y + 10, 74 + Math.sin(t * 6) * 7, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = near ? "#2e9e5b" : "rgba(46,26,74,.92)";
+  ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(n.x - w / 2, n.y - 26 - h + bob, w, h, 16); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  ctx.fillText(text, n.x, n.y - 26 - h / 2 + 9 + bob);
+}
+let camX = sim.player.x, camY = sim.player.y + 260, camScale = .5; // 出生就置中焗米（intro 先上移填畫面）
 function frame(now) {
   requestAnimationFrame(frame);
   const t = now / 1000;
@@ -482,18 +706,20 @@ function frame(now) {
   drainEvents(); syncHud(now);
 
   const p = sim.player;
-  const introK = started ? Math.min(1, (now - startT) / 2200) : 0;
+  const introK = started ? Math.min(1, (now - startT) / 1600) : 0;
   const ease = 1 - Math.pow(1 - introK, 3);
-  const fitScale = Math.min(VW / WORLD.w, VH / WORLD.h) * 1.15; // 開場看見五區大概
-  const playScale = Math.min(VW, VH) / 640;
-  camScale = fitScale + (playScale - fitScale) * ease;
-  const tx = WORLD.w / 2 + (p.x - WORLD.w / 2) * ease;
-  const ty = WORLD.h / 2 + (p.y - WORLD.h / 2) * ease;
-  camX += (tx - camX) * .08; camY += (ty - camY) * .08;
+  const playScale = Math.min(VW / 520, VH / 760); // 直式以寬度定焦，焗米夠大、上方不留空黑
+  // 開場：焗米置中、鏡頭稍拉遠看見周邊地標，再推近到遊玩距離（不再貼左緣找不到自己）
+  camScale = playScale * (0.6 + 0.4 * ease);
+  const lerpK = started && introK < 1 ? .16 : .09;
+  const camTy = p.y + (started ? 260 * (1 - ease) : 260); // intro 世界上移填滿標題下，出發後滑回置中
+  camX += (p.x - camX) * lerpK; camY += (camTy - camY) * lerpK;
   const halfW = VW / 2 / camScale, halfH = VH / 2 / camScale;
-  camX = Math.max(Math.min(halfW * .6, WORLD.w / 2), Math.min(WORLD.w - halfW * .6, camX));
-  camY = Math.max(Math.min(halfH * .6, WORLD.h / 2), Math.min(WORLD.h - halfH * .6, camY));
+  // 只擋「鏡頭中心跑出世界」，不把焗米擠到邊緣
+  camX = Math.max(-halfW * .35, Math.min(WORLD.w + halfW * .35, camX));
+  camY = Math.max(-halfH * .35, Math.min(WORLD.h + halfH * .35, camY));
   shake = Math.max(0, shake - .6);
+  headShakeT = Math.max(0, headShakeT - 1 / 60);
   const shX = shake ? (Math.random() - .5) * shake : 0, shY = shake ? (Math.random() - .5) * shake : 0;
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -517,6 +743,7 @@ function frame(now) {
   };
   for (const z of ZONES) if (inView(z.landmark.x, z.landmark.y)) drawLandmark(z.landmark, t);
   for (const s of SPOTS) if (inView(s.x, s.y)) drawSpot(s, t);
+  for (const n of gameNodes()) if (inView(n.x, n.y)) drawGameNode(n, t);
   for (const s of sim.stalls) if (inView(s.x, s.y)) { ctx.globalAlpha = fogAlpha(s.x, s.y); drawStall(s, t); ctx.globalAlpha = 1; }
   for (const b of sim.boxes) if (inView(b.x, b.y)) {
     shadow(b.x, b.y + 30, 40);
@@ -561,7 +788,8 @@ function frame(now) {
       shadow(p.x, p.y + 30, 38);
       const moving = Math.hypot(p.vx, p.vy) > 20;
       const squash = p.dashT > 0 ? 1.35 : moving ? 1 + Math.sin(t * 14) * .09 : 1 + Math.sin(t * 3) * .03;
-      const tilt = p.tiltT > 0 ? .42 : moving ? Math.sin(t * 14) * .07 : Math.sin(t * 1.6) * .06;
+      const shakeRot = headShakeT > 0 ? Math.sin(t * 42) * .22 * (headShakeT / .45) : 0; // verb-miss 搖頭
+      const tilt = shakeRot + (p.tiltT > 0 ? .42 : moving ? Math.sin(t * 14) * .07 : Math.sin(t * 1.6) * .06);
       ctx.globalAlpha = p.hidden ? .55 : 1;
       drawSprite("jumi", p.x, p.y + 34 - (p.climbing ? 46 : 0), 118, p.face, tilt, squash);
       ctx.globalAlpha = 1;
@@ -593,12 +821,75 @@ function frame(now) {
     label(f.text, f.x, f.y - f.t * 64, f.size, f.color);
     ctx.globalAlpha = 1; }
 
-  // 螢幕空間：任務方向箭頭（香氣引導）+ 搖桿 + 霧眼暗角
+  // 螢幕空間：日夜色調 + 天氣粒子 + 方向箭頭 + 搖桿 + 霧眼暗角（overlay 不擋觸控）
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const env = curEnv();
+  const PHASE_TINT = { night: "rgba(8,14,64,.42)", dusk: "rgba(255,105,35,.20)", dawn: "rgba(255,205,130,.13)", day: null };
+  if (PHASE_TINT[env.phase]) { ctx.fillStyle = PHASE_TINT[env.phase]; ctx.fillRect(0, 0, VW, VH); }
+  if (env.phase === "night") { // 星星
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    for (let i = 0; i < 40; i++) { const sx = (i * 137.5) % VW, sy = (i * 89.3) % (VH * .45);
+      ctx.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * 2 + i)); ctx.fillRect(sx, sy, 2.4, 2.4); }
+    ctx.globalAlpha = 1;
+  }
+  if (env.weather === "cloudy") { ctx.fillStyle = "rgba(90,95,120,.16)"; ctx.fillRect(0, 0, VW, VH); }
+  if (env.weather === "rain") {
+    ctx.strokeStyle = "rgba(170,220,255,.75)"; ctx.lineWidth = 2; ctx.beginPath();
+    for (const d of rainDrops) {
+      d.y += .028 * d.s; d.x += .004;
+      if (d.y > 1) { d.y = -.02; d.x = Math.random(); }
+      const x = d.x * VW, y = d.y * VH;
+      ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 17 * d.s);
+    }
+    ctx.stroke();
+  }
+  if (env.weather === "wind") {
+    for (const lf of windLeaves) {
+      lf.x += .006 * lf.s; lf.y += Math.sin(t * 3 + lf.ph) * .0012;
+      if (lf.x > 1.05) { lf.x = -.05; lf.y = Math.random(); }
+      const x = lf.x * VW, y = lf.y * VH;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * 4 + lf.ph);
+      ctx.fillStyle = "rgba(124,220,140,.9)";
+      ctx.beginPath(); ctx.ellipse(0, 0, 9 * lf.s, 4.5 * lf.s, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x - 44, y + 8); ctx.lineTo(x - 14, y + 8); ctx.stroke();
+    }
+  }
+  // 出生引導（開始後 5 秒）：自己標記 + 3 個最近地標方向箭頭
+  const sinceStart = started ? (now - startT) / 1000 : 99;
+  if (started && sinceStart < 5) {
+    const fade = Math.min(1, 5 - sinceStart);
+    const sx = VW / 2 + (p.x - camX) * camScale, sy = VH / 2 + (p.y - camY) * camScale;
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(sx, sy - 26, 52 + Math.sin(t * 6) * 6, 0, 7); ctx.stroke();
+    ctx.font = "900 21px 'PingFang TC',sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe9a8"; ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 6;
+    ctx.fillText("▼ 焗米在這", sx, sy - 92 + Math.sin(t * 5) * 5);
+    ctx.shadowBlur = 0;
+    const LM_ICON = { boxhome: "🏠", lantern: "🏮", oldcar: "🚗", bigtree: "🌳", drain: "💧" };
+    const lms = ZONES.map((z) => z.landmark)
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 3);
+    for (const L of lms) {
+      const lx = VW / 2 + (L.x - camX) * camScale, ly = VH / 2 + (L.y - camY) * camScale;
+      if (lx > 60 && lx < VW - 60 && ly > 90 && ly < VH - 180) continue; // 看得到就不用箭頭
+      const cx = Math.max(44, Math.min(VW - 44, lx)), cy = Math.max(104, Math.min(VH - 190, ly));
+      const ang = Math.atan2(ly - cy, lx - cx);
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.fillStyle = "rgba(20,8,40,.75)"; ctx.strokeStyle = "#7CFC98"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.rotate(ang); ctx.fillStyle = "#7CFC98";
+      ctx.beginPath(); ctx.moveTo(21, 0); ctx.lineTo(5, -8); ctx.lineTo(5, 8); ctx.closePath(); ctx.fill();
+      ctx.rotate(-ang); ctx.font = "20px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(LM_ICON[L.kind] || "📍", 0, 7);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
   if (started && nearFood) {
     const sx = VW / 2 + (nearFood.x - camX) * camScale, sy = VH / 2 + (nearFood.y - camY) * camScale;
-    if (sx < 50 || sx > VW - 50 || sy < 100 || sy > VH - 260) {
-      const cx = Math.max(46, Math.min(VW - 46, sx)), cy = Math.max(110, Math.min(VH - 280, sy));
+    if (sx < 50 || sx > VW - 50 || sy < 100 || sy > VH - 175) {
+      const cx = Math.max(46, Math.min(VW - 46, sx)), cy = Math.max(110, Math.min(VH - 195, sy));
       const ang = Math.atan2(sy - cy, sx - cx);
       ctx.save(); ctx.translate(cx, cy);
       ctx.fillStyle = "rgba(20,8,40,.72)"; ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 3;
@@ -621,6 +912,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__jumi = { get sim() { return sim; }, verbMeow, verbScratch, verbEat, verbShare,
   verbGrabDrop, verbHide, verbTilt, step, save, restored, setBotInput: (v) => { botInput = v; },
+  pressVerb, curEnv, gameNodes,
+  setEnv: (e) => { envOverride = e; }, setGameNodes: (n) => { nodesOverride = n; syncPlayNode(); },
   start: () => document.getElementById("startBtn").click() };
 </script>
 </body></html>
