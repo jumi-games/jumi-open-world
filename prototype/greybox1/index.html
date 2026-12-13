@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>焗米大世界</title>
+<meta name="description" content="餓到全世界都聽得見。聞香、衝、喵翻夜市！">
+<link rel="canonical" href="https://jumi-games.github.io/jumi-open-world/prototype/greybox1/">
+<meta property="og:title" content="焗米大世界">
+<meta property="og:description" content="餓到全世界都聽得見。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1b1035;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;z-index:5;color:#fff;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#bars{top:calc(8px + env(safe-area-inset-top));left:10px;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;align-items:center;gap:6px;font-size:22px}
+.track{width:74px;height:16px;background:rgba(0,0,0,.45);border:3px solid #fff;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .25s}
+#bellyFill{background:linear-gradient(90deg,#ffb020,#ff7a1a)}
+#noiseFill{background:linear-gradient(90deg,#37d5ff,#ff3d7e)}
+#stats{top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:6px;align-items:center}
+.pill{background:rgba(0,0,0,.45);border:3px solid #fff;border-radius:99px;padding:3px 9px;font-size:17px;min-height:38px;display:flex;align-items:center}
+.iconbtn{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);font-size:26px;cursor:pointer;color:#fff}
+.iconbtn:active{transform:scale(.9)}
+#seedTag{position:fixed;z-index:5;left:10px;bottom:calc(8px + env(safe-area-inset-bottom));color:#ffe9a8;font-weight:900;font-size:14px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#meowBtn{position:fixed;z-index:6;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#ffd94d,#ff7a1a 70%);font-size:30px;font-weight:900;color:#5b2400;box-shadow:0 8px 0 #a83c00,0 14px 28px rgba(0,0,0,.5);cursor:pointer;animation:pulse 1.1s infinite}
+#meowBtn:active{transform:translateY(6px) scale(.94);box-shadow:0 2px 0 #a83c00}
+@keyframes pulse{0%,100%{scale:1}50%{scale:1.07}}
+#choice{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));display:none;gap:14px}
+.choicebtn{min-width:118px;height:72px;border-radius:24px;border:4px solid #fff;font-size:26px;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.35);animation:pop .25s}
+#eatBtn{background:linear-gradient(180deg,#ff9a2e,#f2540a)}
+#shareBtn{background:linear-gradient(180deg,#ff6fae,#e91e7f)}
+.choicebtn:active{transform:translateY(5px)}
+@keyframes pop{from{scale:.4}to{scale:1}}
+#playBtn{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));display:none;min-width:150px;height:72px;border-radius:24px;border:4px solid #fff;background:linear-gradient(180deg,#37d5ff,#1266e0);color:#fff;font-size:28px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.35);animation:pop .25s}
+#banner{position:fixed;z-index:7;left:50%;top:16%;transform:translateX(-50%) scale(0);font-size:54px;font-weight:900;color:#fff;text-shadow:0 4px 0 #e91e7f,0 8px 24px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;transition:transform .22s cubic-bezier(.2,2.2,.4,1)}
+#banner.show{transform:translateX(-50%) scale(1)}
+#toast{position:fixed;z-index:8;left:50%;bottom:calc(216px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-weight:900;font-size:18px;padding:10px 18px;border-radius:99px;display:none;max-width:92vw;text-align:center}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,rgba(27,16,53,.25),rgba(27,16,53,.72));padding:20px;text-align:center}
+#intro h1{font-size:clamp(44px,11vw,84px);color:#ffd94d;font-weight:900;letter-spacing:2px;text-shadow:0 5px 0 #e91e7f,0 10px 30px rgba(0,0,0,.6);animation:bob 1.2s infinite}
+#intro p{font-size:clamp(22px,6vw,36px);color:#fff;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+#intro img{width:min(38vw,190px);filter:drop-shadow(0 14px 18px rgba(0,0,0,.5));animation:dance .55s infinite alternate ease-in-out}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes dance{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-16px)}}
+#startBtn{margin-top:8px;min-width:230px;height:80px;border-radius:99px;border:5px solid #fff;background:linear-gradient(180deg,#ffd94d,#ff7a1a);font-size:32px;font-weight:900;color:#5b2400;cursor:pointer;box-shadow:0 9px 0 #a83c00;animation:pulse 1s infinite}
+#startBtn:active{transform:translateY(6px)}
+body.pre .hud,body.pre #meowBtn,body.pre #seedTag{opacity:0;pointer-events:none}
+.hud,#meowBtn{transition:opacity .3s}
+</style></head><body class="pre">
+<canvas id="cv"></canvas>
+<div class="hud" id="bars">
+  <div class="bar">🍗<div class="track"><div class="fill" id="bellyFill" style="width:35%"></div></div></div>
+  <div class="bar">📢<div class="track"><div class="fill" id="noiseFill" style="width:0%"></div></div></div>
+</div>
+<div class="hud" id="stats">
+  <div class="pill" id="wxPill">🌙</div>
+  <div class="pill" id="heartPill">💛 0</div>
+  <button class="iconbtn" id="diceBtn" aria-label="換街道">🎲</button>
+  <button class="iconbtn" id="camBtn" aria-label="分享">📸</button>
+</div>
+<div id="seedTag"></div>
+<div id="banner"></div><div id="toast"></div>
+<div id="choice"><button class="choicebtn" id="eatBtn">😋 吃</button><button class="choicebtn" id="shareBtn">💛 分享</button></div>
+<button id="playBtn">🎮 玩</button>
+<button id="meowBtn">喵！</button>
+<div id="intro">
+  <h1>焗米大世界</h1>
+  <img src="../../assets/jumi-stand-trim.webp" alt="焗米">
+  <p>餓到全世界都聽得見</p>
+  <button id="startBtn">出門找飯 🍗</button>
+</div>
+<script>
+"use strict";
+/* ===== seeded RNG: same seed = same street ===== */
+const qs=new URLSearchParams(location.search);
+let seedStr=(qs.get("seed")||"").trim();
+if(!seedStr){seedStr=Math.random().toString(36).slice(2,8);history.replaceState(null,"","?seed="+seedStr);}
+function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rng=mulberry32(hashSeed(seedStr));
+const R=(a,b)=>a+rng()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=arr=>arr[Math.floor(rng()*arr.length)];
+
+/* ===== world generation (procedural, 3 layouts) ===== */
+const W=2800,H=1000,LAYOUT=RI(0,2);
+const FOODS=[["food2-chicken","🍗","雞排"],["food3-sausage","🌭","香腸"],["food5-stinkytofu","🧆","臭豆腐"],["food2-corn","🌽","玉米"],["food3-shrimp","🍤","蝦"],["food5-wheelcake","🥞","車輪餅"],["food2-fish","🐟","烤魚"],["food2-bubbletea","🧋","珍奶"],["food3-salmon","🍣","鮭魚"],["food5-oyster","🦪","蚵仔煎"],["food3-watermelon","🍉","西瓜"],["food2-can","🥫","罐頭"]];
+const AWNING=["#ff3d7e","#ff9a2e","#37d5ff","#7ee23d","#b46bff","#ffd94d","#ff5757"];
+const NPCIMG=["customer-dog","customer-rabbit","customer-pig","customer-penguin"];
+const stalls=[],npcs=[],gulls=[],lanterns=[],decor=[];
+function stallPos(i,n){
+  const t=n===1?.5:i/(n-1);
+  if(LAYOUT===0)return{x:280+t*(W-560),y:i%2?250:H-250};                 // straight, two rows
+  if(LAYOUT===1)return{x:280+t*(W-560),y:H/2+Math.sin(t*Math.PI*3.2)*300}; // zigzag S
+  const a=t*Math.PI*2;return{x:W/2+Math.cos(a)*1050,y:H/2+Math.sin(a)*330};// plaza ring
+}
+const NSTALL=11;
+for(let i=0;i<NSTALL;i++){
+  const p=stallPos(i,NSTALL),f=pick(FOODS);
+  stalls.push({x:p.x+R(-40,40),y:p.y+R(-30,30),food:f[0],emoji:f[1],name:f[2],color:pick(AWNING),
+    flipped:0,flipT:0,restock:0,locked:i===NSTALL-1,sale:false,wob:R(0,6.28)});
+}
+const gameStall={x:stalls[5].x,y:stalls[5].y+(stalls[5].y<H/2?210:-210)};
+for(let i=0;i<7;i++)npcs.push({x:R(300,W-300),y:R(330,H-330),img:pick(NPCIMG),hearts:0,jump:0,vx:R(-14,14),vy:R(-8,8),ph:R(0,6.28)});
+for(let i=0;i<9;i++)gulls.push({x:R(0,W),y:R(60,300),ph:R(0,6.28),flee:0,steal:0,tx:0,ty:0});
+for(let i=0;i<46;i++)lanterns.push({x:R(60,W-60),y:R(50,190),c:pick(AWNING),ph:R(0,6.28),s:R(.7,1.25)});
+for(let i=0;i<70;i++)decor.push({x:R(40,W-40),y:R(120,H-80),e:pick(["🪑","📦","🛵","🌿","🪧","🧺","🛢️"]),s:R(.8,1.3)});
+const boxHome={x:180,y:H/2};
+
+/* ===== state ===== */
+const S={started:false,t:0,belly:35,noise:0,hearts:0,eaten:0,shared:0,meows:0,flips:0,
+  px:boxHome.x,py:boxHome.y,vx:0,vy:0,face:1,shake:0,boost:0,chase:0,caught:0,
+  weather:pick(["clear","rain","wind"]),wxT:R(35,50),dayT:R(0,60),eventT:R(28,45),events:0,
+  nearFood:null,nearGame:false,meowCd:0,score:0};
+const foods=[],parts=[],waves=[],floaters=[];
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;}
+addEventListener("resize",resize);resize();
+
+/* ===== images (real Jumi + existing sprites) ===== */
+const IMGS={};
+function loadImg(key,src){const im=new Image();im.src=src;IMGS[key]=im;}
+loadImg("jumi","../../assets/jumi-stand-trim.webp");
+loadImg("vacuum","../../assets/sprites/enemy2-vacuum.png");
+loadImg("gull","../../assets/sprites/seagull.png");
+for(const f of FOODS)loadImg(f[0],"../../assets/sprites/"+f[0]+".png");
+for(const n of NPCIMG)loadImg(n,"../../assets/sprites/"+n+".png");
+function drawImg(key,x,y,w,h,flip){const im=IMGS[key];if(!im||!im.complete||!im.naturalWidth)return false;
+  ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;}
+
+/* ===== audio: synthesized meow + crash + ding (no files) ===== */
+let AC=null;
+function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}
+function tone(f0,f1,dur,type,vol,when){try{const ac=audio(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(when||0);
+  o.type=type||"sawtooth";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+  g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function noiseBurst(dur,vol){try{const ac=audio(),b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+  s.buffer=b;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start();}catch(e){}}
+const sfxMeow=big=>{const p=1+S.belly/160;tone(720*p,380*p,big?.5:.32,"sawtooth",big?.3:.2);tone(1440*p,760*p,big?.5:.32,"triangle",.1);};
+const sfxEat=()=>{tone(300,90,.14,"square",.16);tone(380,110,.14,"square",.16,.13);tone(520,180,.2,"square",.18,.26);};
+const sfxHeart=()=>{[660,880,1320].forEach((f,i)=>tone(f,f,.16,"triangle",.16,i*.09));};
+const sfxDing=()=>tone(1560,1560,.7,"sine",.22);
+
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+function banner(txt){const b=$("banner");b.textContent=txt;b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("show"),1300);}
+let toastT=null;
+function toast(txt){const t=$("toast");t.textContent=txt;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2600);}
+function burst(x,y,n,emojis,spd){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(spd||160)*(.3+Math.random());
+  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:R(.5,1.1),e:emojis?emojis[i%emojis.length]:null,c:pick(AWNING),s:R(14,30)});}}
+function floater(x,y,txt){floaters.push({x,y,txt,life:1.4});}
+function scentTarget(){let best=null,bd=1e9;for(const s of stalls){if(s.locked||s.flipped>0)continue;
+  const d=dist(S.px,S.py,s.x,s.y);if(d<bd){bd=d;best=s;}}return best;}
+
+/* ===== core: MEOW ===== */
+function meow(){
+  if(!S.started||S.meowCd>0)return false;
+  S.meowCd=.55;S.meows++;
+  const radius=170+S.belly*1.1;                 // fuller belly = bigger voice
+  sfxMeow(S.belly>60);S.shake=Math.min(16,6+S.belly/8);
+  waves.push({x:S.px,y:S.py,r:20,max:radius,life:1});
+  burst(S.px,S.py-40,16,["💨","✨","🎵"],220);
+  floater(S.px,S.py-110,"喵——！");
+  S.noise=Math.min(100,S.noise+17);
+  let flippedNow=0;
+  for(const s of stalls){
+    if(s.locked||s.flipped>0)continue;
+    if(dist(S.px,S.py,s.x,s.y)<radius+60){
+      s.flipped=1;s.flipT=0;s.restock=14;flippedNow++;S.flips++;
+      const n=s.sale?5:3;                        // sale event = more food flies
+      for(let i=0;i<n;i++){const a=-Math.PI/2+R(-1.1,1.1),v=R(180,340);
+        foods.push({x:s.x,y:s.y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,food:s.food,emoji:s.emoji,landed:false,ph:R(0,6.28)});}
+      burst(s.x,s.y-40,22,null,260);noiseBurst(.28,.22);
+      floater(s.x,s.y-120,s.emoji+"💥");
+    }
+  }
+  for(const g of gulls)if(dist(S.px,S.py,g.x,g.y)<radius+160){g.flee=2.6;g.steal=0;floater(g.x,g.y-30,"🕊️💨");}
+  for(const n of npcs)if(dist(S.px,S.py,n.x,n.y)<radius+40)n.jump=1;
+  if(flippedNow>=2)banner("💥".repeat(Math.min(flippedNow,4))+" 喵翻啦！");
+  if(S.noise>=100&&S.chase<=0)startChase();
+  updateHUD();return true;
+}
+function startChase(){S.chase=20;S.noise=55;banner("🚨 太吵啦！");tone(880,880,.18,"square",.18);tone(880,880,.18,"square",.18,.22);
+  vacuum.x=S.px+(S.px<W/2?520:-520);vacuum.y=S.py;}
+const vacuum={x:-999,y:-999};
+
+/* ===== eat / share decision ===== */
+function choose(kind){
+  const f=S.nearFood;if(!f)return false;
+  foods.splice(foods.indexOf(f),1);S.nearFood=null;$("choice").style.display="none";
+  if(kind==="eat"){
+    S.belly=Math.min(100,S.belly+14);S.eaten++;S.score+=10;sfxEat();
+    burst(S.px,S.py-50,18,["😋","✨","💛"],190);floater(S.px,S.py-120,"好吃！🍗");
+    if(S.belly>=100)banner("😻 肚子圓圓！");
+  }else{
+    let best=null,bd=1e9;for(const n of npcs){const d=dist(S.px,S.py,n.x,n.y);if(d<bd){bd=d;best=n;}}
+    S.shared++;S.hearts++;S.score+=15;sfxHeart();
+    if(best){best.hearts++;best.jump=1.6;burst(best.x,best.y-60,20,["💛","💖","✨"],180);floater(best.x,best.y-130,"💛💛💛");}
+    S.boost=6;floater(S.px,S.py-120,"💨 衝刺！");       // gift: speed shortcut
+    const locked=stalls.find(s=>s.locked);
+    if(locked&&S.hearts>=2){locked.locked=false;banner("🎉 新攤開張！");burst(locked.x,locked.y-60,36,["🎉","✨","💛"],300);sfxDing();}
+  }
+  updateHUD();return true;
+}
+
+/* ===== events / weather / day-night ===== */
+function fireEvent(){
+  S.events++;const kind=RI(0,2);
+  if(kind===0){const open=stalls.filter(s=>!s.locked);const s=pick(open);s.sale=true;s.flipped=0;
+    banner("🏷️ 特價！"+s.emoji);floater(s.x,s.y-140,"🏷️🏷️🏷️");sfxDing();}
+  else if(kind===1){banner("🔔 叮——！");sfxDing();
+    for(const n of npcs)n.jump=1.2;S.shake=Math.max(S.shake,7);
+    const s=scentTarget();if(s)for(let i=0;i<2;i++)foods.push({x:s.x,y:s.y-30,vx:R(-160,160),vy:R(-320,-220),food:s.food,emoji:s.emoji,landed:false,ph:0});}
+  else{banner("🕊️ 海鷗空襲！");for(const g of gulls){g.flee=0;g.steal=2;g.tx=S.px+R(-160,160);g.ty=S.py+R(-80,80);}noiseBurst(.4,.14);}
+  S.eventT=R(40,75);                                    // an event at least every 90s
+}
+const WXICON={clear:"🌙",rain:"🌧️",wind:"💨"};
+function updateHUD(){
+  $("bellyFill").style.width=S.belly+"%";$("noiseFill").style.width=S.noise+"%";
+  $("heartPill").textContent="💛 "+S.hearts;
+  $("wxPill").textContent=(S.dayT%60<30?"☀️":"🌙")+WXICON[S.weather];
+}
+
+/* ===== input: drag anywhere to run ===== */
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};audio();});
+addEventListener("pointermove",e=>{if(drag){drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;}});
+addEventListener("pointerup",()=>drag=null);
+addEventListener("pointercancel",()=>drag=null);
+const keys={};
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" "){e.preventDefault();meow();}});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+$("meowBtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();meow();});
+$("eatBtn").addEventListener("click",()=>choose("eat"));
+$("shareBtn").addEventListener("click",()=>choose("share"));
+$("playBtn").addEventListener("click",()=>{location.href="https://jumi-games.pages.dev/games/dont-press/?from=open-world&seed="+encodeURIComponent(seedStr);});
+$("diceBtn").addEventListener("click",()=>{location.search="?seed="+Math.random().toString(36).slice(2,8);});
+$("camBtn").addEventListener("click",async()=>{
+  const url=location.origin+location.pathname+"?seed="+seedStr;
+  const text="🐱 焗米大世界！我喵翻了 "+S.flips+" 攤、吃了 "+S.eaten+" 份、分享 "+S.shared+" 次💛 這條街種子碼："+seedStr+" "+url;
+  try{if(navigator.share){await navigator.share({title:"焗米大世界",text,url});toast("📸 分享出去啦！");}
+    else{await navigator.clipboard.writeText(text);toast("📸 複製好啦！種子碼 "+seedStr);}}
+  catch(e){toast(text);}
+});
+$("startBtn").addEventListener("click",()=>{audio();S.started=true;$("intro").style.display="none";document.body.classList.remove("pre");
+  banner("👃 聞香衝！");tone(660,990,.2,"triangle",.18);});
+$("seedTag").textContent="🌱 "+seedStr;
+
+/* ===== update ===== */
+let scentT=0,gullStealT=9;
+function update(dt){
+  S.t+=dt;
+  if(S.meowCd>0)S.meowCd-=dt;
+  if(S.shake>0)S.shake=Math.max(0,S.shake-dt*34);
+  if(S.boost>0)S.boost-=dt;
+  S.dayT+=dt;                                            // 60s day/night cycle
+  S.wxT-=dt;if(S.wxT<=0){S.weather=pick(["clear","rain","wind"]);S.wxT=R(35,50);banner(WXICON[S.weather]);updateHUD();}
+  if(S.started){S.eventT-=dt;if(S.eventT<=0)fireEvent();
+    S.belly=Math.max(0,S.belly-dt*.55);                  // hunger drains
+    S.noise=Math.max(0,S.noise-dt*2.2);
+    if(S.belly<=0&&Math.random()<dt*.25){const n=pick(npcs);floater(n.x,n.y-110,"🍗 給你！");
+      foods.push({x:n.x,y:n.y-40,vx:(S.px-n.x)*.6,vy:-260,food:"food2-chicken",emoji:"🍗",landed:false,ph:0});}
+  }
+  /* movement */
+  let mx=0,my=0;
+  if(drag&&drag.dx!==undefined){const m=Math.hypot(drag.dx,drag.dy);if(m>14){mx=drag.dx/m*Math.min(1,m/70);my=drag.dy/m*Math.min(1,m/70);}}
+  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+  if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+  const spd=(S.belly<=0?215:290)*(S.boost>0?1.55:1);
+  S.vx+=((mx*spd)-S.vx)*Math.min(1,dt*9);S.vy+=((my*spd)-S.vy)*Math.min(1,dt*9);
+  if(S.weather==="wind")S.vx+=dt*130;                   // wind pushes you
+  S.px=Math.max(50,Math.min(W-50,S.px+S.vx*dt));S.py=Math.max(150,Math.min(H-60,S.py+S.vy*dt));
+  if(Math.abs(S.vx)>24)S.face=S.vx>0?1:-1;
+  /* scent puffs toward food */
+  scentT-=dt;const target=scentTarget();
+  if(S.started&&target&&scentT<=0){scentT=.16;
+    parts.push({x:S.px+R(-14,14),y:S.py-70,vx:(target.x-S.px)*.004+R(-8,8),vy:-46,life:1.1,e:"〰️",c:"#ffd94d",s:20,scent:true});}
+  /* stalls restock */
+  for(const s of stalls){if(s.flipped>0){s.flipT+=dt;s.restock-=dt;if(s.restock<=0){s.flipped=0;s.sale=false;burst(s.x,s.y-50,10,["✨"],120);}}}
+  /* foods physics + pickup choice */
+  for(const f of foods){if(!f.landed){f.vy+=620*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+    if(f.y>f.groundY||(f.vy>0&&f.y>S.py+90)){f.landed=true;f.y=Math.min(f.y,H-70);}}
+    if(f.groundY===undefined)f.groundY=Math.min(H-70,f.y+R(120,260));}
+  let near=null,nd=86;
+  for(const f of foods)if(f.landed){const d=dist(S.px,S.py,f.x,f.y);if(d<nd){nd=d;near=f;}}
+  if(near!==S.nearFood){S.nearFood=near;$("choice").style.display=near?"flex":"none";
+    if(near)tone(990,1320,.12,"triangle",.14);}
+  /* game stall */
+  const nearGame=S.started&&dist(S.px,S.py,gameStall.x,gameStall.y)<150;
+  if(nearGame!==S.nearGame){S.nearGame=nearGame;$("playBtn").style.display=nearGame?"block":"none";}
+  /* npcs wander (rain = crowd thins / huddles) */
+  for(const n of npcs){if(n.jump>0)n.jump-=dt*1.6;
+    const crowd=S.weather==="rain"?.35:1;
+    n.x+=n.vx*crowd*dt;n.y+=n.vy*crowd*dt;
+    if(n.x<200||n.x>W-200)n.vx*=-1;if(n.y<300||n.y>H-220)n.vy*=-1;
+    if(Math.random()<dt*.08){n.vx=R(-16,16);n.vy=R(-9,9);}}
+  /* seagulls: circle, steal ground food, flee from meow */
+  gullStealT-=dt;
+  if(gullStealT<=0){gullStealT=R(9,15);const landed=foods.filter(f=>f.landed);
+    if(landed.length){const g=pick(gulls),f=pick(landed);g.steal=3;g.tx=f.x;g.ty=f.y;g.prey=f;}}
+  for(const g of gulls){
+    if(g.flee>0){g.flee-=dt;g.x+=(g.x<S.px?-1:1)*340*dt;g.y-=190*dt;}
+    else if(g.steal>0){g.steal-=dt;g.x+=(g.tx-g.x)*dt*2.4;g.y+=(g.ty-g.y)*dt*2.4;
+      if(g.prey&&dist(g.x,g.y,g.tx,g.ty)<34){const i=foods.indexOf(g.prey);
+        if(i>=0){foods.splice(i,1);floater(g.x,g.y-36,"🕊️ 我的！");burst(g.x,g.y,8,["🪶"],120);}g.prey=null;g.steal=0;g.flee=1.6;}}
+    else{g.ph+=dt*.7;g.x+=Math.cos(g.ph)*46*dt;g.y+=Math.sin(g.ph*1.7)*26*dt+((150+Math.sin(g.ph)*60)-g.y)*dt*.4;}
+    g.x=Math.max(30,Math.min(W-30,g.x));g.y=Math.max(40,Math.min(H-120,g.y));}
+  /* vacuum chase */
+  if(S.chase>0){S.chase-=dt;const d=dist(vacuum.x,vacuum.y,S.px,S.py),vs=238;
+    vacuum.x+=(S.px-vacuum.x)/Math.max(d,1)*vs*dt;vacuum.y+=(S.py-vacuum.y)/Math.max(d,1)*vs*dt;
+    if(Math.random()<dt*8)parts.push({x:vacuum.x,y:vacuum.y+26,vx:R(-40,40),vy:R(-70,-20),life:.6,e:"💨",c:"#aaa",s:22});
+    if(d<62){S.chase=0;S.caught++;S.px=boxHome.x;S.py=boxHome.y;S.vx=S.vy=0;
+      S.belly=Math.max(0,S.belly-10);banner("📦 被抓回紙箱！");noiseBurst(.35,.25);S.shake=14;
+      foods.push({x:boxHome.x+90,y:boxHome.y,vx:60,vy:-200,food:"food2-can",emoji:"🥫",landed:false,ph:0});}
+    if(S.chase<=0&&d>=62)banner("😼 甩掉啦！");}
+  /* particles / waves / floaters */
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.scent?0:340*dt;if(p.life<=0)parts.splice(i,1);}
+  for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.r+=(w.max-w.r)*dt*7;w.life-=dt*1.5;if(w.life<=0)waves.splice(i,1);}
+  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.life-=dt;f.y-=46*dt;if(f.life<=0)floaters.splice(i,1);}
+  if(S.started&&(S.t*10|0)!==((S.t-dt)*10|0))updateHUD();
+}
+
+/* ===== draw ===== */
+function draw(){
+  const night=S.dayT%60>=30, dusk=Math.abs((S.dayT%60)-30)<5;
+  const camX=Math.max(0,Math.min(W-VW,S.px-VW/2)),camY=Math.max(0,Math.min(H-VH,S.py-VH/2));
+  const shx=(Math.random()-.5)*S.shake,shy=(Math.random()-.5)*S.shake;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const sky=ctx.createLinearGradient(0,0,0,VH);
+  if(night){sky.addColorStop(0,"#1b1035");sky.addColorStop(.55,"#3a1c5e");sky.addColorStop(1,"#6e2a52");}
+  else{sky.addColorStop(0,"#7ec8ff");sky.addColorStop(.55,"#ffd9a0");sky.addColorStop(1,"#ffb37e");}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
+  ctx.font="44px serif";ctx.fillText(night?"🌙":"☀️",VW-90,64);
+  ctx.save();ctx.translate(-camX+shx,-camY+shy);
+  /* street ground */
+  ctx.fillStyle=night?"#43305c":"#8a6a4e";ctx.fillRect(0,190,W,H-190);
+  ctx.fillStyle=night?"#654a80":"#a07a56";ctx.fillRect(0,H/2-150,W,300);
+  for(let i=0;i<14;i++){const bx=i*210+((i*137)%60),bh=110+((i*89)%70);
+    ctx.fillStyle=night?["#2c1c4e","#38245c","#241640"][i%3]:["#e8a87c","#d98cb3","#8ec8e8"][i%3];
+    ctx.fillRect(bx,196-bh,190,bh);
+    ctx.fillStyle=night?"rgba(255,205,90,.9)":"rgba(255,255,255,.75)";
+    for(let wy=0;wy<2;wy++)for(let wx=0;wx<3;wx++)if((i+wx+wy)%3)ctx.fillRect(bx+22+wx*56,206-bh+wy*44,34,28);}
+  ctx.strokeStyle=night?"rgba(255,255,255,.07)":"rgba(0,0,0,.10)";ctx.lineWidth=3;
+  for(let x=0;x<W;x+=140){ctx.beginPath();ctx.moveTo(x,196);ctx.lineTo(x-60,H);ctx.stroke();}
+  for(let y=300;y<H;y+=130){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle="rgba(255,255,255,.35)";
+  for(let x=60;x<W;x+=170)ctx.fillRect(x,H/2-5,86,10);
+  /* scent arrow to nearest food stall */
+  const target=scentTarget();
+  if(S.started&&target&&dist(S.px,S.py,target.x,target.y)>190){
+    const a=Math.atan2(target.y-S.py,target.x-S.px),bob=Math.sin(S.t*6)*8;
+    ctx.save();ctx.translate(S.px+Math.cos(a)*92,S.py-56+Math.sin(a)*92+bob);ctx.rotate(a);
+    ctx.font="42px serif";ctx.textAlign="center";ctx.fillText("➡️",0,14);ctx.restore();
+    ctx.font="30px serif";ctx.textAlign="center";
+    ctx.fillText(target.emoji,S.px+Math.cos(a)*140,S.py-56+Math.sin(a)*140+bob);}
+  /* decor + lantern strings */
+  ctx.textAlign="center";
+  for(const d of decor){ctx.font=(34*d.s)+"px serif";ctx.fillText(d.e,d.x,d.y);}
+  for(const l of lanterns){const sway=Math.sin(S.t*1.6+l.ph)*(S.weather==="wind"?16:6);
+    ctx.strokeStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.moveTo(l.x,l.y-70);ctx.lineTo(l.x+sway,l.y);ctx.stroke();
+    ctx.font=(40*l.s)+"px serif";ctx.fillText("🏮",l.x+sway,l.y+14);
+    if(night){const g=ctx.createRadialGradient(l.x+sway,l.y,4,l.x+sway,l.y,74);
+      g.addColorStop(0,"rgba(255,190,70,.5)");g.addColorStop(1,"rgba(255,190,70,0)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(l.x+sway,l.y,74,0,7);ctx.fill();}}
+  /* paper-box home */
+  ctx.font="76px serif";ctx.fillText("📦",boxHome.x,boxHome.y+26);
+  /* game stall (real mini-game entrance) */
+  drawStall(gameStall.x,gameStall.y,"#1266e0","🚫👆",false,false,Math.sin(S.t*3)*3);
+  ctx.font="900 25px sans-serif";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=5;
+  ctx.strokeText("別按！",gameStall.x,gameStall.y-96);ctx.fillText("別按！",gameStall.x,gameStall.y-96);
+  /* stalls sorted by y with actors */
+  const actors=[];
+  for(const s of stalls)actors.push({y:s.y,f:()=>drawFoodStall(s)});
+  for(const n of npcs)actors.push({y:n.y,f:()=>drawNPC(n)});
+  actors.push({y:S.py,f:drawPlayer});
+  if(S.chase>0)actors.push({y:vacuum.y,f:()=>{if(!drawImg("vacuum",vacuum.x,vacuum.y-24,104,104,vacuum.x>S.px)){ctx.font="72px serif";ctx.fillText("🌀",vacuum.x,vacuum.y);}
+    ctx.font="34px serif";ctx.fillText("🚨",vacuum.x,vacuum.y-92);}});
+  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
+  /* foods on ground / flying */
+  for(const f of foods){const bob=f.landed?Math.sin(S.t*5+f.ph)*5:0;
+    ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(f.x,f.y+22,24,8,0,0,7);ctx.fill();
+    if(!drawImg(f.food,f.x,f.y+bob,56,56,false)){ctx.font="46px serif";ctx.fillText(f.emoji,f.x,f.y+16+bob);}
+    if(f===S.nearFood){ctx.strokeStyle="#ffd94d";ctx.lineWidth=5;ctx.beginPath();
+      ctx.arc(f.x,f.y+bob,40+Math.sin(S.t*8)*6,0,7);ctx.stroke();}}
+  /* seagulls */
+  for(const g of gulls){const flap=Math.sin(S.t*14+g.ph)*7;
+    if(!drawImg("gull",g.x,g.y+flap*.4,64,48,g.flee>0&&g.x<S.px)){ctx.font="44px serif";ctx.fillText("🕊️",g.x,g.y+flap);}}
+  /* meow waves */
+  for(const w of waves){ctx.strokeStyle="rgba(255,217,77,"+(w.life*.85)+")";ctx.lineWidth=9;
+    ctx.beginPath();ctx.arc(w.x,w.y-40,w.r,0,7);ctx.stroke();
+    ctx.strokeStyle="rgba(255,61,126,"+(w.life*.6)+")";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(w.x,w.y-40,w.r*.72,0,7);ctx.stroke();}
+  /* particles + floaters */
+  for(const p of parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life));
+    if(p.e){ctx.font=p.s+"px serif";ctx.fillText(p.e,p.x,p.y);}
+    else{ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*.32,0,7);ctx.fill();}}
+  ctx.globalAlpha=1;
+  for(const f of floaters){ctx.globalAlpha=Math.max(0,Math.min(1,f.life));
+    ctx.font="900 34px sans-serif";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=6;
+    ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y);}
+  ctx.globalAlpha=1;ctx.restore();
+  /* weather / night overlays */
+  if(S.weather==="rain"){ctx.strokeStyle="rgba(160,210,255,.65)";ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<90;i++){const x=(i*137+S.t*620)%(VW+80)-40,y=(i*89+S.t*980)%(VH+60)-30;
+      ctx.moveTo(x,y);ctx.lineTo(x-9,y+26);}ctx.stroke();}
+  if(S.weather==="wind"){ctx.font="34px serif";for(let i=0;i<7;i++)
+    ctx.fillText("🍃",(i*311+S.t*460)%(VW+90)-45,90+((i*173)%Math.max(VH-160,60))+Math.sin(S.t*3+i)*16);}
+  if(dusk){ctx.fillStyle="rgba(255,130,60,.14)";ctx.fillRect(0,0,VW,VH);}
+  if(S.chase>0){ctx.fillStyle="rgba(255,40,60,"+(.10+Math.sin(S.t*10)*.05)+")";ctx.fillRect(0,0,VW,VH);
+    ctx.font="900 30px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";
+    ctx.fillText("🏃💨 "+Math.ceil(S.chase),VW/2,86);}
+}
+function drawStall(x,y,color,emoji,flipped,locked,lift){
+  ctx.save();ctx.translate(x,y+(lift||0));
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,44,86,18,0,0,7);ctx.fill();
+  if(flipped)ctx.rotate(Math.sin(Math.min(1,1)*2.4)*.5+.55);
+  ctx.fillStyle=locked?"#6b6472":"#8a5a33";ctx.fillRect(-72,-6,144,52);
+  ctx.fillStyle=locked?"#8d8696":"#c98a4b";ctx.fillRect(-72,-6,144,13);
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(-88,-8);ctx.lineTo(-66,-58);ctx.lineTo(66,-58);ctx.lineTo(88,-8);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*34,-8,17,0,Math.PI);ctx.fill();}
+  ctx.font="52px serif";ctx.textAlign="center";ctx.fillText(emoji,0,32);
+  ctx.restore();
+}
+function drawFoodStall(s){
+  const gl=ctx.createRadialGradient(s.x,s.y,8,s.x,s.y,150);
+  gl.addColorStop(0,"rgba(255,180,80,.34)");gl.addColorStop(1,"rgba(255,180,80,0)");
+  ctx.fillStyle=gl;ctx.beginPath();ctx.arc(s.x,s.y,150,0,7);ctx.fill();
+  const lift=s.locked?0:Math.sin(S.t*2.4+s.wob)*3;
+  if(!s.locked&&s.flipped===0){const p=1+Math.sin(S.t*4+s.wob)*.12;   // scent ring
+    ctx.strokeStyle=s.sale?"rgba(255,217,77,.95)":"rgba(255,255,255,.4)";ctx.lineWidth=s.sale?7:4;
+    ctx.beginPath();ctx.ellipse(s.x,s.y+40,96*p,26*p,0,0,7);ctx.stroke();}
+  drawStall(s.x,s.y,s.locked?"#555":s.color,s.locked?"🔒":s.emoji,s.flipped>0,s.locked,lift);
+  if(s.sale&&!s.locked){ctx.font="36px serif";ctx.fillText("🏷️",s.x+66,s.y-66+Math.sin(S.t*6)*6);}
+  if(s.flipped>0){ctx.font="30px serif";ctx.fillText("💫",s.x,s.y-84);}
+}
+function drawNPC(n){
+  const jumpY=n.jump>0?Math.abs(Math.sin((1.6-n.jump)*7))*34:0;
+  ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(n.x,n.y+30,34,10,0,0,7);ctx.fill();
+  if(!drawImg(n.img,n.x,n.y-jumpY,76,76,n.vx<0)){ctx.font="58px serif";ctx.fillText("🐶",n.x,n.y+18-jumpY);}
+  if(n.hearts>0){ctx.font="24px serif";ctx.fillText("💛".repeat(Math.min(n.hearts,3)),n.x,n.y-52-jumpY);}
+}
+function drawPlayer(){
+  const moving=Math.hypot(S.vx,S.vy)>40;
+  const hop=moving?Math.abs(Math.sin(S.t*13))*15:Math.sin(S.t*2.6)*4;
+  const tilt=Math.sin(S.t*(moving?13:2.6))*.09;         // head-tilt wobble: cloudy eyes, own angle
+  ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(S.px,S.py+38,42,13,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(S.px,S.py-hop);ctx.rotate(tilt);
+  const im=IMGS.jumi;
+  if(im&&im.complete&&im.naturalWidth){ctx.scale(S.face,1);ctx.drawImage(im,-52,-104,104,140);}
+  else{ctx.font="96px serif";ctx.fillText("🐱",0,30);}
+  ctx.restore();
+  if(S.boost>0){ctx.font="34px serif";ctx.fillText("💨",S.px-S.face*62,S.py+6);}
+  if(S.belly<22&&S.started){ctx.font="900 27px sans-serif";ctx.fillStyle="#fff";
+    ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=5;
+    const t=Math.sin(S.t*2.2)>0?"飯呢？":"罐頭呢？";
+    ctx.strokeText(t,S.px,S.py-128-hop);ctx.fillText(t,S.px,S.py-128-hop);}
+}
+
+/* ===== main loop ===== */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame);}
+updateHUD();requestAnimationFrame(frame);
+
+/* test hook (bot verification) */
+window.__OW={S,stalls,npcs,gulls,foods,seed:seedStr,layout:LAYOUT,meow,choose,fireEvent,scentTarget,
+  start(){if(!S.started)$("startBtn").click();},
+  gotoFood(){const t=scentTarget();if(t){S.px=t.x-70;S.py=t.y+40;}return!!t;},
+  gotoLanded(){const f=foods.find(f=>f.landed);if(f){S.px=f.x;S.py=f.y;}return!!f;}};
+</script></body></html>
